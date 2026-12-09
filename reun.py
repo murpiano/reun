@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KeyFlip — исправление текста с неправильной раскладкой клавиатуры."""
+"""REUN — исправление текста с неправильной раскладкой клавиатуры."""
 
 import sys
 import json
@@ -51,21 +51,21 @@ def convert(text: str) -> str:
 # Конфигурация
 # ---------------------------------------------------------------------------
 
-_CFG_DIR  = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'KeyFlip')
+_CFG_DIR  = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'REUN')
 _CFG_FILE = os.path.join(_CFG_DIR, 'config.json')
-_LOG      = os.path.join(_CFG_DIR, 'keyflip.log')
+_LOG      = os.path.join(_CFG_DIR, 'reun.log')
 DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
 APP_VERSION = '2.8.4'
 
 
-_MUTEX_NAME = 'KeyFlipSingleInstance'
+_MUTEX_NAME = 'REUNSingleInstance'
 _instance_mutex = None   # handle держим до конца процесса, иначе мьютекс снимется
 
 
 def _acquire_single_instance() -> bool:
-    """False — копия уже запущена. Имя совпадает с AppMutex в catflip.iss:
+    """False — копия уже запущена. Имя совпадает с AppMutex в reun.iss:
     по нему инсталлятор видит работающую копию. Без этой проверки вторая
     копия падала на занятой первой папке профиля WebView2 — именно эту
     ошибку показывал инсталлятор, запуская приложение поверх живого."""
@@ -101,8 +101,8 @@ def _check_for_updates() -> None:
     import urllib.request
     import json as _json
     try:
-        url = 'https://api.github.com/repos/murpiano/key-flip/releases/latest'
-        req = urllib.request.Request(url, headers={'User-Agent': 'KeyFlip-updater'})
+        url = 'https://api.github.com/repos/murpiano/reun/releases/latest'
+        req = urllib.request.Request(url, headers={'User-Agent': 'REUN-updater'})
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = _json.loads(resp.read())
         tag = data.get('tag_name', '').lstrip('v')
@@ -114,7 +114,7 @@ def _check_for_updates() -> None:
             if _tray_icon is not None:
                 _tray_icon.update_menu()
                 try:
-                    _tray_icon.notify(f'Доступна версия {tag}', 'KeyFlip')
+                    _tray_icon.notify(f'Доступна версия {tag}', 'REUN')
                 except Exception:
                     pass
     except Exception:
@@ -135,7 +135,7 @@ def _do_update() -> None:
     except Exception as exc:
         if _tray_icon is not None:
             try:
-                _tray_icon.notify(f'Ошибка обновления: {exc}', 'KeyFlip')
+                _tray_icon.notify(f'Ошибка обновления: {exc}', 'REUN')
             except Exception:
                 pass
 
@@ -155,25 +155,26 @@ def save_config(data: dict) -> None:
 
 
 def _migrate_config() -> None:
-    """Переносим настройки из папки CatFlip, если KeyFlip ещё не настроен."""
+    """Переносим настройки прежних версий в REUN при первом запуске."""
     if os.path.exists(_CFG_FILE):
         return
-    old_dir = os.path.join(os.environ.get('APPDATA', ''), 'CatFlip')
-    old_cfg = os.path.join(old_dir, 'config.json')
-    if os.path.exists(old_cfg):
-        try:
-            import shutil
-            os.makedirs(_CFG_DIR, exist_ok=True)
-            shutil.copy2(old_cfg, _CFG_FILE)
-        except Exception:
-            pass
+    for old_name in ('KeyFlip', 'CatFlip'):
+        old_cfg = os.path.join(os.environ.get('APPDATA', ''), old_name, 'config.json')
+        if os.path.exists(old_cfg):
+            try:
+                import shutil
+                os.makedirs(_CFG_DIR, exist_ok=True)
+                shutil.copy2(old_cfg, _CFG_FILE)
+                return
+            except Exception:
+                pass
 
 # ---------------------------------------------------------------------------
 # Запуск при старте Windows (реестр)
 # ---------------------------------------------------------------------------
 
 _REG_RUN  = r'SOFTWARE\Microsoft\Windows\CurrentVersion\Run'
-_REG_NAME = 'KeyFlip'
+_REG_NAME = 'REUN'
 
 
 def _exe_path() -> str:
@@ -325,12 +326,12 @@ def register_hotkey(internal: str) -> None:
             lst.start()
             _hk_listener = lst
             CURRENT_HOTKEY = hk
-            print(f'[KeyFlip] hotkey registered: {pynput_hk}')
+            print(f'[REUN] hotkey registered: {pynput_hk}')
             return
         except Exception as exc:
-            print(f'[KeyFlip] hotkey "{pynput_hk}" failed: {exc}')
+            print(f'[REUN] hotkey "{pynput_hk}" failed: {exc}')
 
-    print('[KeyFlip] WARNING: could not register any hotkey')
+    print('[REUN] WARNING: could not register any hotkey')
 
 # ---------------------------------------------------------------------------
 # Конвертация по хоткею
@@ -345,7 +346,7 @@ def _log(msg: str) -> None:
         pass
 
 
-_SENTINEL = '__catflip_empty__'
+_SENTINEL = '__reun_empty__'
 
 
 def flip() -> None:
@@ -609,10 +610,10 @@ def _run_settings_dialog(current_hotkey: str, startup_enabled: bool) -> 'tuple[s
             bridge._done_evt.wait()
             return bridge.result
         except Exception:
-            logging.exception('[KeyFlip] окно настроек недоступно')
+            logging.exception('[REUN] окно настроек недоступно')
             if _tray_icon is not None:
                 try:
-                    _tray_icon.notify('Не удалось открыть окно настроек (WebView2 недоступен).', 'KeyFlip')
+                    _tray_icon.notify('Не удалось открыть окно настроек (WebView2 недоступен).', 'REUN')
                 except Exception:
                     pass
             return (current_hotkey, startup_enabled)
@@ -642,7 +643,7 @@ def open_settings(icon: Icon, item) -> None:
                 cfg['hotkey'] = new_hk
                 save_config(cfg)
                 register_hotkey(new_hk)
-                icon.title = f'KeyFlip  —  {new_hk}'
+                icon.title = f'REUN  —  {new_hk}'
             else:
                 register_hotkey(CURRENT_HOTKEY)
             icon.update_menu()
@@ -663,7 +664,7 @@ def _resource_path(name: str) -> str:
 
 
 def create_icon() -> Image.Image:
-    path = _resource_path('key-flip-logo.png')
+    path = _resource_path('REUN-logo.png')
     if os.path.exists(path):
         img = Image.open(path).convert('RGBA')
         return img.resize((64, 64), Image.LANCZOS)
@@ -706,11 +707,11 @@ def main() -> None:
     global _tray_icon, _webview_window, _settings_bridge
 
     if sys.platform != 'win32':
-        print('[KeyFlip] Windows only.')
+        print('[REUN] Windows only.')
         sys.exit(1)
 
     if not _acquire_single_instance():
-        print('[KeyFlip] уже запущен')
+        print('[REUN] уже запущен')
         sys.exit(0)
 
     _migrate_config()
@@ -722,9 +723,9 @@ def main() -> None:
     register_hotkey(hk)
 
     _tray_icon = Icon(
-        'KeyFlip',
+        'REUN',
         create_icon(),
-        f'KeyFlip  —  {CURRENT_HOTKEY}',
+        f'REUN  —  {CURRENT_HOTKEY}',
         menu=Menu(
             MenuItem(lambda item: f'Хоткей: {CURRENT_HOTKEY}', None, enabled=False),
             MenuItem('Настройки…', open_settings),
@@ -740,7 +741,7 @@ def main() -> None:
 
     _settings_bridge = _SettingsBridge()
     _webview_window = webview.create_window(
-        'KeyFlip — настройки',
+        'REUN — настройки',
         _web_path('settings.html'),
         js_api=_settings_bridge,
         width=340, height=400,
@@ -761,7 +762,7 @@ def main() -> None:
         _log(f'webview.start failed: {exc}')
         if _tray_icon is not None:
             try:
-                _tray_icon.notify('Окно настроек недоступно, хоткей работает.', 'KeyFlip')
+                _tray_icon.notify('Окно настроек недоступно, хоткей работает.', 'REUN')
             except Exception:
                 pass
         threading.Event().wait()

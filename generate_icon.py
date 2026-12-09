@@ -1,13 +1,13 @@
 """Генерирует icon.ico и картинки мастера Inno Setup из resources/logo/.
 
-Логотип (key-flip-logo.png, круглый значок) — везде, где иконка
-маленькая и должна читаться как фирменный знак: трей (его catflip.py
+Логотип (REUN-logo.png, круглый значок) — везде, где иконка
+маленькая и должна читаться как фирменный знак: трей (его reun.py
 грузит напрямую во время работы, этот скрипт его не трогает), exe,
 панель задач, ярлыки в меню Пуск и на рабочем столе, сам инсталлятор
 и деинсталлятор, маленькая картинка в углу на промежуточных окнах
 мастера установки.
 
-Картинка (key-flip.png, полная иллюстрация) — только на
+Картинка (REUN.png, полная иллюстрация) — только на
 большом баннере мастера установки (экраны "Добро пожаловать" и
 "Завершено"), где достаточно места чтобы её разглядеть.
 """
@@ -16,8 +16,8 @@ import os
 from PIL import Image
 
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'logo')
-_LOGO    = Image.open(os.path.join(_DIR, 'key-flip-logo.png')).convert('RGBA')
-_PICTURE = Image.open(os.path.join(_DIR, 'key-flip.png')).convert('RGBA')
+_LOGO    = Image.open(os.path.join(_DIR, 'REUN-logo.png')).convert('RGBA')
+_PICTURE = Image.open(os.path.join(_DIR, 'REUN.png')).convert('RGBA')
 
 ICO_SIZES = [16, 32, 48, 64, 128, 256]
 
