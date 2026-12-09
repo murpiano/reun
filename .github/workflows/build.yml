@@ -35,9 +35,9 @@ jobs:
           pyinstaller `
             --onedir `
             --windowed `
-            --name keyFlip `
+            --name REUN `
             --icon icon.ico `
-            --add-data "resources/logo/key-flip-logo.png;resources/logo" `
+            --add-data "resources/logo/REUN-logo.png;resources/logo" `
             --add-data "web/settings.html;web" `
             --hidden-import pystray._win32 `
             --hidden-import pynput.keyboard._win32 `
@@ -45,7 +45,7 @@ jobs:
             --hidden-import PIL._imaging `
             --collect-all webview `
             --collect-all clr_loader `
-            catflip.py
+            reun.py
 
       - name: Get version from tag
         id: version
@@ -55,30 +55,40 @@ jobs:
       - name: Build installer
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          & $iscc /DAppVersion="${{ steps.version.outputs.ver }}" catflip.iss
+          & $iscc /DAppVersion="${{ steps.version.outputs.ver }}" reun.iss
         shell: pwsh
+
+      - name: Checksum installer
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/REUN-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  REUN-Setup.exe" | Out-File -FilePath dist/SHASUMS256.txt -Encoding utf8
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: keyFlip-installer
-          path: dist/KeyFlip-Setup.exe
+          name: REUN-installer
+          path: |
+            dist/REUN-Setup.exe
+            dist/SHASUMS256.txt
 
       - name: Create Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: KeyFlip ${{ github.ref_name }}
+          name: REUN ${{ github.ref_name }}
           body: |
-            ## KeyFlip ${{ github.ref_name }}
+            ## REUN ${{ github.ref_name }}
 
-            Скачай **`KeyFlip-Setup.exe`** и запусти — мастер установит приложение, создаст ярлык и предложит добавить в автозапуск.
+            Download **`REUN-Setup.exe`** and run it to install REUN. The installer creates a shortcut and can enable autostart.
 
-            ### Использование
-            1. Иконка KeyFlip появится в системном трее
-            2. Выдели текст в любом приложении
-            3. Нажми **Ctrl+Alt+Space** для исправления раскладки
-            4. Правый клик на иконке → **Настройки…** — чтобы сменить хоткей или управлять автозапуском
-          files: dist/KeyFlip-Setup.exe
+            ### Usage
+            1. Find REUN in the system tray.
+            2. Select text in any application.
+            3. Press **Ctrl+Alt+Space** to fix the keyboard layout.
+            4. Right-click the tray icon and open **Settings** to change the shortcut or autostart.
+          files: |
+            dist/REUN-Setup.exe
+            dist/SHASUMS256.txt
           draft: false
           prerelease: false

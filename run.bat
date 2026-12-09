@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
 echo Устанавливаю зависимости...
-pip install keyboard pyperclip pystray Pillow --quiet
-echo Запускаю KeyFlip...
-python keyflip.py
+pip install -r requirements.txt --quiet
+echo Запускаю REUN...
+python reun.py

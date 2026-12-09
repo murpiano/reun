@@ -1,74 +1,108 @@
-<h1><img src="resources/logo/key-flip-logo.png" width="48" valign="middle"> KeyFlip</h1>
+<h1><img src="docs/logo.png" width="48" valign="middle"> REUN</h1>
 
 ---
 
-Утилита для Windows: превращает текст, набранный не в той раскладке, в правильный — по одной горячей клавише.
+REUN fixes text typed with the wrong Russian or English keyboard layout. It is a Windows tray app built with Python and WebView2.
 
-[![Release](https://img.shields.io/github/v/release/murpiano/key-flip?color=informational)](https://github.com/murpiano/key-flip/releases/latest)
+[![Release](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Что умеет](#что-умеет) · [Как это работает](#как-это-работает) · [Запуск из исходников](#запуск-из-исходников) · [Где что лежит](#где-что-лежит) · [Шероховатости](#шероховатости)
+[Download](https://github.com/murpiano/reun/releases/latest)
 
-## Что умеет
+[What you can do](#what-you-can-do) · [Install](#install) · [Requirements](#requirements) · [Rough edges](#rough-edges)
 
-Скачай и запусти `KeyFlip-Setup.exe` из [последнего релиза](https://github.com/murpiano/key-flip/releases/latest) — установка занимает одно окно, ничего настраивать не нужно. Выделяешь текст вроде «z jib,cz d cvtyt zpsrf», нажимаешь **Ctrl+Alt+Space** — получаешь «я ошибся в смене языка». Работает в обе стороны (RU→EN и EN→RU, направление определяется автоматически), регистр, знаки препинания и пробелы сохраняются. Горячую клавишу и автозапуск с Windows можно изменить в окне настроек из трея. Утилита сама проверяет GitHub на новую версию при запуске: когда она есть, в меню трея появляется пункт обновления, который скачивает и запускает инсталлятор.
+## What you can do
 
-## Как это работает
+Select text in any app and press **Ctrl+Alt+Space**. REUN replaces text typed in the wrong layout, in either RU-to-EN or EN-to-RU direction. Case, punctuation, and spaces are preserved. Change the shortcut and Windows autostart from the tray icon's settings menu.
 
-### Таблицы раскладки
+## How it works
 
-`catflip.py` хранит посимвольное соответствие ЙЦУКЕН ↔ QWERTY (включая верхний регистр и несколько особых символов вроде `ё`/`№`) и определяет направление конвертации по соотношению латинских и кириллических букв в выделенном тексте.
+### Layout conversion
 
-### Горячая клавиша и буфер обмена
+`reun.py` maps ЙЦУКЕН and QWERTY characters in both directions. It chooses the direction from the number of Cyrillic and Latin letters in the selected text.
 
-Хоткей регистрируется через `pynput.keyboard.GlobalHotKeys` (использует Windows `RegisterHotKey` — надёжнее низкоуровневых перехватчиков клавиатуры). По срабатыванию приложение кладёт в буфер обмена маркер, отправляет `Ctrl+C` через `SendInput`, сравнивает результат с маркером, чтобы отличить реально скопированный текст от пустого выделения, конвертирует раскладку и возвращает результат через `Ctrl+V`. Исходное содержимое буфера обмена восстанавливается через 2 секунды.
+### Shortcut and clipboard
 
-### Окно настроек на WebView2
+`pynput` registers the global shortcut. REUN copies the selection, converts it, pastes the result, and restores the previous clipboard content after two seconds.
 
-Настройки — это HTML-страница `web/settings.html`, которую `pywebview` показывает в встроенном WebView2: смена горячей клавиши и галочка автозапуска с Windows (ключ реестра `HKCU\...\Run`). Окно создаётся один раз при старте и дальше только скрывается и показывается — пересоздание WebView2 на каждое открытие заметно медленнее. Поскольку окно рождается скрытым, `pywebview` его не центрирует, и позицию приходится ставить самим через `SetWindowPos` по рабочей области экрана. Python и страница общаются через мост `js_api`: захват новой комбинации начинается только после клика по полю, иначе любое нажатие в открытом окне переписывало бы хоткей. Настройки хранятся в `%APPDATA%\KeyFlip\config.json`.
+### Settings window
 
-### Одна копия в памяти
+`web/settings.html` runs in a `pywebview` window backed by WebView2. The window stays available while hidden, so opening the settings does not create another WebView2 instance. `reun.py` stores the shortcut and autostart preference in `%APPDATA%\REUN\config.json`.
 
-Процесс держит именованный мьютекс `KeyFlipSingleInstance`; то же имя указано как `AppMutex` в `catflip.iss`. Вторая копия завершается сразу, а инсталлятор видит, что приложение запущено, и перед установкой закрывает его сам. Без этого обновление поверх работающей копии оставляло два процесса, и новый падал на занятом профиле WebView2.
+## Install
 
-## Запуск из исходников
+### Get the app
 
-```bash
-git clone https://github.com/murpiano/key-flip.git
-cd key-flip
+Download the installer from the link above. It installs REUN, creates a Start menu shortcut, and can add a desktop shortcut or enable autostart. The build is unsigned, so Windows SmartScreen may require **More info** and **Run anyway**. REUN checks GitHub Releases for updates at startup and offers the newest installer in the tray menu.
+
+### Build from source
+
+Requires Windows 10 or 11, Python 3.12+, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
+
+```bat
+git clone https://github.com/murpiano/reun.git
+cd reun
 pip install -r requirements.txt
-
-python catflip.py        # запуск напрямую
-build.bat                # сборка dist\keyFlip\ и инсталлятора KeyFlip-Setup.exe
+build.bat
 ```
 
-Нужны Windows 10/11 и Python 3.12+. Окно настроек требует [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) — на Windows 11 он встроен, на Windows 10 приходит с Edge. Для сборки инсталлятора дополнительно нужен [Inno Setup 6](https://jrsoftware.org/isinfo.php) — без него `build.bat` остановится после сборки exe.
+`build.bat` creates `dist\REUN\REUN.exe` and `dist\REUN-Setup.exe`. Run `python reun.py` to start from source. Release builds use [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
-Сборка идёт в режиме `--onedir`: рядом с `keyFlip.exe` лежит папка `_internal` с интерпретатором. Режим `--onefile` распаковывал интерпретатор в `%TEMP%` при каждом запуске и иногда падал с `Failed to load Python DLL`, поэтому от него отказались. Один exe отдельно от инсталлятора не публикуется.
+### Uninstall
 
-Автоматических тестов нет. Релизы собираются в GitHub Actions (`.github/workflows/build.yml`) при пуше тега `v*` и публикуют `KeyFlip-Setup.exe` как файл релиза. На каждый push и pull request работают две другие проверки: `dependency-security.yml` прогоняет `pip-audit` по `requirements.txt` (плюс раз в неделю по расписанию), `agent-trace-check.yml` сканирует диапазон коммитов и диффа.
+Remove REUN through Windows Installed apps. User settings and the log remain in `%APPDATA%\REUN\`.
 
-## Где что лежит
+## System access
+
+| What it touches | Why |
+|---|---|
+| Global keyboard shortcut and selected text | Copies selected text when the shortcut is pressed, then pastes the converted text. |
+| Clipboard | Temporarily holds the copied text and conversion result; restores previous content after two seconds. |
+| `%APPDATA%\REUN\` | Stores `config.json`, `reun.log`, and WebView2 profile data. |
+| `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` | Adds or removes per-user autostart when requested. |
+| GitHub Releases | Checks for updates at startup and downloads an installer when the user chooses Update. |
+
+Selected text stays on this computer.
+
+## Requirements
+
+| Requirement | Required | Why |
+|---|---|---|
+| Windows 10 or 11 | Yes | Uses Windows keyboard, clipboard, and tray APIs. |
+| [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | For settings | Bundled with Windows 11; usually installed with Edge on Windows 10. |
+| Administrator rights | No | Installs and runs for the current user. |
+
+## Settings
+
+| What | Where |
+|---|---|
+| Settings | `%APPDATA%\REUN\config.json` |
+| Log | `%APPDATA%\REUN\reun.log` |
+
+On first launch, REUN copies settings from an earlier version, when present.
+
+## Testing
+
+There are no automated behavior tests. GitHub Actions audits Python dependencies and scans changed files and commits. Windows installer builds run for release tags; the app and shortcut still need a manual Windows check.
+
+## Where things live
 
 ```text
-catflip.py           основная логика: раскладка, хоткей, трей, настройки, автообновление
-web/settings.html    страница настроек для WebView2
-generate_icon.py     рендерит icon.ico и картинки мастера установки из resources/logo/
-resources/logo/      исходные изображения: key-flip-logo.png (круглый значок), key-flip.png (полная иллюстрация)
-catflip.iss          скрипт Inno Setup для KeyFlip-Setup.exe
-build.bat            локальная сборка exe + инсталлятора
-.github/workflows/   сборка релиза по тегу, аудит зависимостей, проверка диффа
+reun.py              Layout conversion, shortcut, tray, settings, updates
+web/settings.html    WebView2 settings page
+generate_icon.py     Generates the icon and installer artwork
+resources/logo/      REUN source artwork
+reun.iss             Inno Setup installer definition
+build.bat            Local build script
+.github/workflows/   Release build and repository checks
 ```
 
-Все файлы — на верхнем уровне репозитория, отдельной структуры `src/` нет: проект достаточно мал, чтобы в ней не было смысла. Имя `catflip.py` осталось от прежнего названия утилиты — его переименование сломало бы пути в сборочных скриптах без всякой пользы.
+## Rough edges
 
-## Шероховатости
-
-- Только Windows — на других ОС приложение сразу завершается с сообщением об этом.
-- Инсталлятор и exe не подписаны, поэтому при скачивании Windows показывает предупреждение SmartScreen: нужно нажать «Подробнее» → «Выполнить в любом случае».
-- Автозапуск регистрируется для текущего пользователя (`HKCU`), а не для всей системы.
-- Автоматических тестов нет: проверки в CI сканируют зависимости и диффы, но поведение приложения не проверяет ничто, кроме запуска вручную.
-- Приложение не показывает собственного окна, кроме настроек — если хоткей не сработал, единственная диагностика — лог в `%APPDATA%\KeyFlip\keyflip.log`.
+- REUN runs only on Windows.
+- The installer and executable are unsigned.
+- Autostart applies only to the current Windows user.
+- A failed shortcut can be diagnosed through `%APPDATA%\REUN\reun.log`; the app has no separate diagnostics window.
 
 ---
 
