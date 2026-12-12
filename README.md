@@ -11,7 +11,7 @@ REUN исправляет выделенный текст, набранный в
 [![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Скачать](https://github.com/murpiano/reun/releases/latest)
+[Скачать v2.8.6](https://github.com/murpiano/reun/releases/tag/v2.8.6)
 
 [Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
@@ -35,16 +35,16 @@ REUN исправляет выделенный текст, набранный в
 
 ## Установка
 
-[Скачать установщики](https://github.com/murpiano/reun/releases/latest). Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
+[Скачать установщики v2.8.6](https://github.com/murpiano/reun/releases/tag/v2.8.6). Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
 | Windows | Разрядность | Интернет | Установщик |
 |---|---|---|---|
-| 7 SP1 | 32 бит | Не нужен / есть | `REUN-Win7-SP1-x86-Setup.exe` |
-| 7 SP1 | 64 бит | Не нужен / есть | `REUN-Win7-SP1-x64-Setup.exe` |
-| 10 | 32 бит | Не нужен / есть | `REUN-Win7-SP1-x86-Setup.exe` |
-| 10 и 11 | 64 бит | Не нужен / есть | `REUN-Win10-11-x64-Setup.exe` |
+| 7 SP1 | 32 бит | Не нужен / есть | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.6/REUN-Win7-SP1-x86-Setup.exe) |
+| 7 SP1 | 64 бит | Не нужен / есть | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.6/REUN-Win7-SP1-x64-Setup.exe) |
+| 10 | 32 бит | Не нужен / есть | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.6/REUN-Win7-SP1-x86-Setup.exe) |
+| 10 и 11 | 64 бит | Не нужен / есть | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.6/REUN-Win10-11-x64-Setup.exe) |
 
-**Пока эти три установщика не опубликованы:** текущий релиз v2.8.5 содержит только `REUN-Setup.exe` для Windows 10/11. Таблица описывает подготовленную следующую сборку; поддержку Windows 7 ещё нужно проверить на реальных ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться обновление Microsoft KB2533623; его тоже можно перенести с флешки.
+**v2.8.6 — предварительный выпуск.** Установщики собраны, но работу Windows 7 SP1 ещё нужно проверить на реальных офлайн ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться [обновление Microsoft KB2533623](https://support.microsoft.com/ru-ru/servicing/os/windows/2020/01/microsoft-security-advisory-insecure-library-loading-could-allow-remote-code-execution); скачайте подходящий x86 или x64 пакет на компьютере с интернетом и перенесите его с флешки.
 
 Установщик создаёт ярлык в меню «Пуск»; ярлык на рабочем столе и автозапуск можно выбрать при установке. Сборка не подписана: если Windows SmartScreen остановит запуск, выберите **Подробнее** и **Выполнить в любом случае**.
 
