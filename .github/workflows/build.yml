@@ -21,7 +21,7 @@ jobs:
           - {target: Win7-SP1-x86, python: '3.8.10', arch: x86, entry: reun_win7.py}
           - {target: Win7-SP1-x64, python: '3.8.10', arch: x64, entry: reun_win7.py}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
