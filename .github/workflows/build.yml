@@ -2,93 +2,167 @@ name: Build & Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: Win10-11-x64, python: '3.12', arch: x64, entry: reun.py}
+          - {target: Win7-SP1-x86, python: '3.8.10', arch: x86, entry: reun_win7.py}
+          - {target: Win7-SP1-x64, python: '3.8.10', arch: x64, entry: reun_win7.py}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.arch }}
       - name: Install dependencies
-        run: pip install pynput pyperclip pystray Pillow pywebview pyinstaller
-
-      - name: Generate icon
+        shell: pwsh
+        run: |
+          if ('${{ matrix.entry }}' -eq 'reun_win7.py') {
+            python -m pip install -r requirements-win7.txt
+          } else {
+            python -m pip install -r requirements.txt
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
+      - name: Verify version and architecture
+        shell: pwsh
+        run: |
+          $version = python -c 'import reun; print(reun.APP_VERSION)'
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot import REUN' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match app version $version"
+          }
+          $bits = python -c "import struct; print(struct.calcsize('P') * 8)"
+          $expected = if ('${{ matrix.arch }}' -eq 'x86') { '32' } else { '64' }
+          if ($bits -ne $expected) { throw "Wrong Python architecture: $bits" }
+          $inputSize = python -c 'import ctypes, reun; print(ctypes.sizeof(reun._INPUT))'
+          $expectedInputSize = if ($expected -eq '32') { '28' } else { '40' }
+          if ($inputSize -ne $expectedInputSize) {
+            throw "Wrong SendInput structure size: $inputSize (expected $expectedInputSize)"
+          }
+          "version=$version" >> $env:GITHUB_ENV
+      - name: Generate icon and installer artwork
         run: python generate_icon.py
         env:
           PYTHONUTF8: '1'
-
-      - name: Build exe
-        run: |
-          pyinstaller `
-            --onedir `
-            --windowed `
-            --name REUN `
-            --icon icon.ico `
-            --add-data "resources/logo/REUN-logo.png;resources/logo" `
-            --add-data "web/settings.html;web" `
-            --hidden-import pystray._win32 `
-            --hidden-import pynput.keyboard._win32 `
-            --hidden-import pynput.mouse._win32 `
-            --hidden-import PIL._imaging `
-            --collect-all webview `
-            --collect-all clr_loader `
-            reun.py
-
-      - name: Get version from tag
-        id: version
-        shell: bash
-        run: echo "ver=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Build installer
-        run: |
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          & $iscc /DAppVersion="${{ steps.version.outputs.ver }}" reun.iss
+      - name: Build application
         shell: pwsh
-
+        run: |
+          $pyiArgs = @(
+            '--onedir', '--windowed', '--name', 'REUN', '--icon', 'icon.ico',
+            '--add-data', 'resources/logo/REUN-logo.png;resources/logo',
+            '--hidden-import', 'pystray._win32',
+            '--hidden-import', 'pynput.keyboard._win32',
+            '--hidden-import', 'pynput.mouse._win32',
+            '--hidden-import', 'PIL._imaging'
+          )
+          if ('${{ matrix.entry }}' -eq 'reun_win7.py') {
+            $pyiArgs += @('--exclude-module', 'webview', '--exclude-module', 'clr_loader')
+          } else {
+            $pyiArgs += @(
+              '--add-data', 'web/settings.html;web',
+              '--collect-all', 'webview', '--collect-all', 'clr_loader'
+            )
+          }
+          python -m PyInstaller @pyiArgs '${{ matrix.entry }}'
+          if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }
+      - name: Bundle Universal CRT for Windows 7 offline use
+        if: matrix.entry == 'reun_win7.py'
+        shell: pwsh
+        run: |
+          $sdk = 'C:\Program Files (x86)\Windows Kits\10\Redist'
+          $ucrt = Get-ChildItem $sdk -Recurse -Filter ucrtbase.dll |
+            Where-Object { $_.Directory.Name -eq '${{ matrix.arch }}' } |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $ucrt) { throw 'Universal CRT SDK files not found' }
+          Copy-Item (Join-Path $ucrt.Directory.FullName '*.dll') dist/REUN/
+          Copy-Item (Join-Path $ucrt.Directory.FullName '*.dll') dist/REUN/_internal/
+          if (-not (Test-Path dist/REUN/ucrtbase.dll)) { throw 'Universal CRT not bundled' }
+      - name: Verify package contents
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem dist/REUN -Recurse -Filter vcruntime140.dll)) {
+            throw 'VC runtime not bundled'
+          }
+          if ('${{ matrix.entry }}' -eq 'reun_win7.py') {
+            if (Get-ChildItem dist/REUN -Recurse |
+                Where-Object { $_.Name -match 'webview|pythonnet|clr_loader' }) {
+              throw 'WebView2 dependency in Windows 7 package'
+            }
+          }
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if ('${{ matrix.entry }}' -eq 'reun_win7.py') {
+            & $iscc "/DAppVersion=$env:version" '/DWin7Arch=${{ matrix.arch }}' reun.iss
+          } else {
+            & $iscc "/DAppVersion=$env:version" '/DModern=1' reun.iss
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
       - name: Checksum installer
         shell: pwsh
         run: |
-          $hash = (Get-FileHash dist/REUN-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  REUN-Setup.exe" | Out-File -FilePath dist/SHASUMS256.txt -Encoding utf8
-
-      - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+          $file = 'dist/REUN-${{ matrix.target }}-Setup.exe'
+          if (-not (Test-Path $file)) { throw "Installer missing: $file" }
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path $file -Leaf)" |
+            Out-File -FilePath 'dist/SHASUMS256-${{ matrix.target }}.txt' -Encoding ascii
+      - uses: actions/upload-artifact@v4
         with:
-          name: REUN-installer
+          name: REUN-${{ matrix.target }}
           path: |
-            dist/REUN-Setup.exe
-            dist/SHASUMS256.txt
+            dist/REUN-${{ matrix.target }}-Setup.exe
+            dist/SHASUMS256-${{ matrix.target }}.txt
 
-      - name: Create Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: REUN-*
+          merge-multiple: true
+          path: dist
+      - name: Verify and combine checksums
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem dist -Filter 'REUN-*-Setup.exe')
+          if ($files.Count -ne 3) { throw "Expected 3 installers, found $($files.Count)" }
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          $lines | Out-File dist/SHASUMS256.txt -Encoding ascii
+      - uses: softprops/action-gh-release@v2
         with:
           name: REUN ${{ github.ref_name }}
           body: |
-            ## REUN ${{ github.ref_name }}
+            Choose the installer for your Windows version and architecture. These installers include the application dependencies and do not download them during installation. Copy the file to the target PC using a USB drive. Windows 7 SP1 x86/x64 installation and runtime still require testing on physical offline PCs. Older Windows 7 SP1 installations may also need Microsoft's KB2533623 update, which can be copied to the PC by USB. This release remains a prerelease until verification is complete.
 
-            Download **`REUN-Setup.exe`** and run it to install REUN. The installer creates a shortcut and can enable autostart.
+            - Windows 7 SP1, 32-bit: REUN-Win7-SP1-x86-Setup.exe
+            - Windows 7 SP1, 64-bit: REUN-Win7-SP1-x64-Setup.exe
+            - Windows 10/11, 64-bit: REUN-Win10-11-x64-Setup.exe
+            - Windows 10, 32-bit: use the Windows 7 SP1 x86 installer.
 
-            ### Usage
-            1. Find REUN in the system tray.
-            2. Select text in any application.
-            3. Press **Ctrl+Alt+Space** to fix the keyboard layout.
-            4. Right-click the tray icon and open **Settings** to change the shortcut or autostart.
+            Select text and press Ctrl+Shift+Space. Settings are available from the system tray.
           files: |
-            dist/REUN-Setup.exe
+            dist/REUN-*-Setup.exe
             dist/SHASUMS256.txt
-          draft: false
-          prerelease: false
+          fail_on_unmatched_files: true
+          prerelease: ${{ vars.WIN7_VERIFIED_VERSION != github.ref_name }}
+          make_latest: ${{ vars.WIN7_VERIFIED_VERSION == github.ref_name && 'true' || 'false' }}

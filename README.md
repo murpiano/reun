@@ -1,108 +1,111 @@
-<h1><img src="docs/logo.png" width="48" valign="middle"> REUN</h1>
+<h1><img src="docs/logo.png" width="48" valign="middle" alt=""> REUN</h1>
+
+<p>
+  <img src="resources/logo/REUN.png" width="49.6%" alt="Иллюстрация REUN"><img src="docs/screenshot-gap.png" width="4" height="1" alt=""><img src="docs/settings.png" width="49.6%" alt="Окно настроек REUN">
+</p>
 
 ---
 
-REUN fixes text typed with the wrong Russian or English keyboard layout. It is a Windows tray app built with Python and WebView2.
+REUN исправляет выделенный текст, набранный в неправильной русской или английской раскладке. Приложение для Windows работает из системного трея; настройки открываются через WebView2 или встроенное окно Tkinter.
 
-[![Release](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
+[![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
+[![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Download](https://github.com/murpiano/reun/releases/latest)
+[Скачать](https://github.com/murpiano/reun/releases/latest)
 
-[What you can do](#what-you-can-do) · [Install](#install) · [Requirements](#requirements) · [Rough edges](#rough-edges)
+[Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
-## What you can do
+## Возможности
 
-Select text in any app and press **Ctrl+Alt+Space**. REUN replaces text typed in the wrong layout, in either RU-to-EN or EN-to-RU direction. Case, punctuation, and spaces are preserved. Change the shortcut and Windows autostart from the tray icon's settings menu.
+Выделите текст и нажмите **Ctrl+Shift+Space** — сочетание клавиш по умолчанию. REUN заменит символы, набранные в неправильной раскладке: с русской на английскую или наоборот. Регистр, пробелы и знаки препинания сохраняются. Через значок в трее можно изменить сочетание клавиш и включить запуск вместе с Windows.
 
-## How it works
+## Как это работает
 
-### Layout conversion
+### Преобразование текста
 
-`reun.py` maps ЙЦУКЕН and QWERTY characters in both directions. It chooses the direction from the number of Cyrillic and Latin letters in the selected text.
+[`reun_core.py`](reun_core.py) сопоставляет символы ЙЦУКЕН и QWERTY в обе стороны. Направление определяется по количеству кириллических и латинских букв в тексте.
 
-### Shortcut and clipboard
+### Горячая клавиша и буфер обмена
 
-`pynput` registers the global shortcut. REUN copies the selection, converts it, pastes the result, and restores the previous clipboard content after two seconds.
+`pynput` отслеживает глобальное сочетание клавиш. REUN копирует выделенный текст, преобразует его и вставляет результат. Прежнее содержимое буфера восстанавливается через две секунды.
 
-### Settings window
+### Настройки
 
-`web/settings.html` runs in a `pywebview` window backed by WebView2. The window stays available while hidden, so opening the settings does not create another WebView2 instance. `reun.py` stores the shortcut and autostart preference in `%APPDATA%\REUN\config.json`.
+[`web/settings.html`](web/settings.html) открывается через `pywebview` и WebView2 в Windows 10/11. Если WebView2 недоступен, используется [`reun_native_settings.py`](reun_native_settings.py); в сборках для Windows 7 он используется всегда. Сочетание клавиш и параметр автозапуска хранятся в `%APPDATA%\REUN\config.json`.
 
-## Install
+## Установка
 
-### Get the app
+[Скачать установщики](https://github.com/murpiano/reun/releases/latest). Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
-Download the installer from the link above. It installs REUN, creates a Start menu shortcut, and can add a desktop shortcut or enable autostart. The build is unsigned, so Windows SmartScreen may require **More info** and **Run anyway**. REUN checks GitHub Releases for updates at startup and offers the newest installer in the tray menu.
+| Windows | Разрядность | Интернет | Установщик |
+|---|---|---|---|
+| 7 SP1 | 32 бит | Не нужен / есть | `REUN-Win7-SP1-x86-Setup.exe` |
+| 7 SP1 | 64 бит | Не нужен / есть | `REUN-Win7-SP1-x64-Setup.exe` |
+| 10 | 32 бит | Не нужен / есть | `REUN-Win7-SP1-x86-Setup.exe` |
+| 10 и 11 | 64 бит | Не нужен / есть | `REUN-Win10-11-x64-Setup.exe` |
 
-### Build from source
+**Пока эти три установщика не опубликованы:** текущий релиз v2.8.5 содержит только `REUN-Setup.exe` для Windows 10/11. Таблица описывает подготовленную следующую сборку; поддержку Windows 7 ещё нужно проверить на реальных ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться обновление Microsoft KB2533623; его тоже можно перенести с флешки.
 
-Requires Windows 10 or 11, Python 3.12+, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
+Установщик создаёт ярлык в меню «Пуск»; ярлык на рабочем столе и автозапуск можно выбрать при установке. Сборка не подписана: если Windows SmartScreen остановит запуск, выберите **Подробнее** и **Выполнить в любом случае**.
+
+Чтобы обновить REUN, запустите установщик новой версии. При наличии интернета приложение проверяет GitHub Releases и предлагает установщик для своей Windows и разрядности; без сети проверка не мешает работе.
+
+При обновлении ранее выбранное сочетание клавиш сохраняется. Чтобы использовать новый вариант по умолчанию, выберите **Ctrl+Shift+Space** в настройках через значок в трее.
+
+### Терминал Windows, Ubuntu и WSL
+
+Для терминала есть отдельная [пошаговая инструкция](docs/terminal.md): установка командной утилиты и клавиши для исправления ещё не выполненной команды в PowerShell, Bash или Zsh. В Ubuntu и WSL графический установщик Windows не нужен.
+
+### Удаление
+
+Удалите REUN через «Установленные приложения» Windows. Настройки и журнал в `%APPDATA%\REUN\` останутся на компьютере.
+
+## Сборка из исходников
+
+Для сборки в Windows нужны Python 3.12 и [Inno Setup 6](https://jrsoftware.org/isinfo.php). `build.bat` устанавливает зависимости и собирает приложение с установщиком.
 
 ```bat
 git clone https://github.com/murpiano/reun.git
 cd reun
-pip install -r requirements.txt
 build.bat
 ```
 
-`build.bat` creates `dist\REUN\REUN.exe` and `dist\REUN-Setup.exe`. Run `python reun.py` to start from source. Release builds use [`.github/workflows/build.yml`](.github/workflows/build.yml).
+Исполняемый файл появится в `dist\REUN\REUN.exe`, установщик – в `dist\REUN-Setup.exe`. Для запуска из исходников установите зависимости командой `pip install -r requirements.txt`, затем выполните `python reun.py`. Сборка релиза описана в [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
-### Uninstall
+## Доступ к системе
 
-Remove REUN through Windows Installed apps. User settings and the log remain in `%APPDATA%\REUN\`.
-
-## System access
-
-| What it touches | Why |
+| Что использует REUN | Когда и зачем |
 |---|---|
-| Global keyboard shortcut and selected text | Copies selected text when the shortcut is pressed, then pastes the converted text. |
-| Clipboard | Temporarily holds the copied text and conversion result; restores previous content after two seconds. |
-| `%APPDATA%\REUN\` | Stores `config.json`, `reun.log`, and WebView2 profile data. |
-| `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` | Adds or removes per-user autostart when requested. |
-| GitHub Releases | Checks for updates at startup and downloads an installer when the user chooses Update. |
+| Глобальное сочетание клавиш и выделенный текст | По нажатию сочетания копирует текст и вставляет исправленный вариант. |
+| Буфер обмена | Временно хранит текст для замены; через две секунды восстанавливает прежнее содержимое. |
+| `%APPDATA%\REUN\` | Сохраняет настройки, журнал и, при использовании WebView2, его профиль. Журнал содержит первые 60 символов выделенного и преобразованного текста. |
+| `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` | Добавляет или удаляет автозапуск для текущего пользователя по его выбору. |
+| GitHub Releases | Проверяет наличие обновления при запуске и скачивает установщик после выбора обновления. |
 
-Selected text stays on this computer.
+Выделенный текст не отправляется из приложения в сеть.
 
-## Requirements
+## Требования
 
-| Requirement | Required | Why |
-|---|---|---|
-| Windows 10 or 11 | Yes | Uses Windows keyboard, clipboard, and tray APIs. |
-| [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | For settings | Bundled with Windows 11; usually installed with Edge on Windows 10. |
-| Administrator rights | No | Installs and runs for the current user. |
+Подготовленные установщики рассчитаны на Windows 7 SP1, 10 и 11 согласно таблице выше; Windows 7 без SP1 не поддерживается. WebView2 необязателен: без него открывается встроенное окно настроек. Терминальной утилите нужен Python 3.
 
-## Settings
+## Настройки и журнал
 
-| What | Where |
+| Данные | Путь |
 |---|---|
-| Settings | `%APPDATA%\REUN\config.json` |
-| Log | `%APPDATA%\REUN\reun.log` |
+| Настройки | `%APPDATA%\REUN\config.json` |
+| Журнал | `%APPDATA%\REUN\reun.log` |
 
-On first launch, REUN copies settings from an earlier version, when present.
+При первом запуске REUN переносит настройки прежней версии, если они есть.
 
-## Testing
+## Проверки
 
-There are no automated behavior tests. GitHub Actions audits Python dependencies and scans changed files and commits. Windows installer builds run for release tags; the app and shortcut still need a manual Windows check.
+GitHub Actions собирает три установщика и сверяет их контрольные суммы. Работу установленного приложения и глобальной горячей клавиши проверяют вручную в Windows; проверка на Windows 7 SP1 x86/x64 ещё не проведена.
 
-## Where things live
+## Ограничения
 
-```text
-reun.py              Layout conversion, shortcut, tray, settings, updates
-web/settings.html    WebView2 settings page
-generate_icon.py     Generates the icon and installer artwork
-resources/logo/      REUN source artwork
-reun.iss             Inno Setup installer definition
-build.bat            Local build script
-.github/workflows/   Release build and repository checks
-```
-
-## Rough edges
-
-- REUN runs only on Windows.
-- The installer and executable are unsigned.
-- Autostart applies only to the current Windows user.
-- A failed shortcut can be diagnosed through `%APPDATA%\REUN\reun.log`; the app has no separate diagnostics window.
+- Приложение с треем работает только в Windows; терминальная утилита работает в Windows, Ubuntu и WSL.
+- Установщик и исполняемый файл не подписаны цифровой подписью.
+- Автозапуск действует только для текущего пользователя Windows.
 
 ---
 
