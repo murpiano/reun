@@ -1,0 +1,6 @@
+# Fixed versions with Python 3.8 x86/x64 Windows wheels.
+pynput==1.7.7
+pyperclip==1.10.0
+pystray==0.19.5
+Pillow==7.0.0
+pyinstaller==6.11.1

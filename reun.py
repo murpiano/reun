@@ -12,40 +12,14 @@ import logging
 import winreg
 
 import pyperclip
-import webview
+try:
+    import webview
+except Exception:
+    webview = None
 from pynput import keyboard as _kb
 from pystray import Icon, Menu, MenuItem
 from PIL import Image, ImageDraw, ImageFont
-
-# ---------------------------------------------------------------------------
-# Таблицы маппинга раскладок
-# ---------------------------------------------------------------------------
-
-_EN_LOWER = r"qwertyuiop[]asdfghjkl;'zxcvbnm,./"
-_RU_LOWER =  "йцукенгшщзхъфывапролджэячсмитьбю."
-_EN_UPPER =  'QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?'
-_RU_UPPER =  "ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,"
-_SPECIAL  = {'`': 'ё', '~': 'Ё', '@': '\u201c', '#': '№', '$': ';', '^': ':', '&': '?'}
-
-EN_TO_RU: dict[str, str] = {}
-for _e, _r in zip(_EN_LOWER, _RU_LOWER): EN_TO_RU[_e] = _r
-for _e, _r in zip(_EN_UPPER, _RU_UPPER): EN_TO_RU[_e] = _r
-EN_TO_RU.update(_SPECIAL)
-RU_TO_EN: dict[str, str] = {v: k for k, v in EN_TO_RU.items() if ord(v) > 127}
-
-# ---------------------------------------------------------------------------
-# Конвертация текста
-# ---------------------------------------------------------------------------
-
-def detect_direction(text: str) -> str:
-    latin    = sum(1 for c in text if c.isascii() and c.isalpha())
-    cyrillic = sum(1 for c in text if '\u0400' <= c <= '\u04ff')
-    return 'ru_to_en' if cyrillic > latin else 'en_to_ru'
-
-
-def convert(text: str) -> str:
-    mapping = EN_TO_RU if detect_direction(text) == 'en_to_ru' else RU_TO_EN
-    return ''.join(mapping.get(c, c) for c in text)
+from reun_core import convert, detect_direction
 
 # ---------------------------------------------------------------------------
 # Конфигурация
@@ -54,10 +28,10 @@ def convert(text: str) -> str:
 _CFG_DIR  = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'REUN')
 _CFG_FILE = os.path.join(_CFG_DIR, 'config.json')
 _LOG      = os.path.join(_CFG_DIR, 'reun.log')
-DEFAULT_HOTKEY  = 'ctrl+alt+space'
+DEFAULT_HOTKEY  = 'ctrl+shift+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.5'
+APP_VERSION = '2.8.6'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
@@ -96,6 +70,12 @@ def _version_gt(a: str, b: str) -> bool:
 _update_available: 'tuple[str, str] | None' = None   # (version_tag, download_url)
 
 
+def _installer_name(major: int, minor: int, bits: int) -> str:
+    if (major, minor) <= (6, 1) or bits == 32:
+        return f'REUN-Win7-SP1-{"x86" if bits == 32 else "x64"}-Setup.exe'
+    return 'REUN-Win10-11-x64-Setup.exe'
+
+
 def _check_for_updates() -> None:
     global _update_available
     import urllib.request
@@ -107,8 +87,11 @@ def _check_for_updates() -> None:
             data = _json.loads(resp.read())
         tag = data.get('tag_name', '').lstrip('v')
         assets = data.get('assets', [])
+        os_version = sys.getwindowsversion()
+        bits = ctypes.sizeof(ctypes.c_void_p) * 8
+        installer = _installer_name(os_version.major, os_version.minor, bits)
         dl_url = next((a['browser_download_url'] for a in assets
-                       if a['name'].lower().endswith('.exe')), None)
+                       if a.get('name') == installer), None)
         if tag and dl_url and _version_gt(tag, APP_VERSION):
             _update_available = (tag, dl_url)
             if _tray_icon is not None:
@@ -210,7 +193,7 @@ _u32 = ctypes.windll.user32
 
 INPUT_KEYBOARD  = 1
 KEYEVENTF_KEYUP = 0x0002
-_ULONG_PTR      = ctypes.c_uint64
+_ULONG_PTR      = ctypes.c_uint64 if ctypes.sizeof(ctypes.c_void_p) == 8 else ctypes.c_uint32
 
 
 class _MOUSEINPUT(ctypes.Structure):
@@ -261,7 +244,7 @@ def _send_ctrl_v() -> None:
 # Маппинг хоткея
 # ---------------------------------------------------------------------------
 
-_TO_PYNPUT: dict[str, str] = {
+_TO_PYNPUT = {
     'ctrl': '<ctrl>', 'shift': '<shift>', 'alt': '<alt>',
     'backslash': '\\', 'slash': '/', 'period': '.', 'comma': ',',
     'equal': '=', 'minus': '-',
@@ -277,7 +260,7 @@ _TO_PYNPUT: dict[str, str] = {
     **{f'f{i}': f'<f{i}>' for i in range(1, 13)},
 }
 
-_VK_NAME: dict[int, str] = {
+_VK_NAME = {
     0xDC: 'backslash', 0xBF: 'slash', 0xBE: 'period', 0xBC: 'comma',
     0xBB: 'equal',     0xBD: 'minus',
     0xDB: 'bracketleft', 0xDD: 'bracketright',
@@ -579,6 +562,16 @@ def _center_window(window: 'webview.Window') -> None:
 
 
 def _run_settings_dialog(current_hotkey: str, startup_enabled: bool) -> 'tuple[str, bool]':
+    global USE_NATIVE_SETTINGS
+    if USE_NATIVE_SETTINGS:
+        if not _settings_lock.acquire(blocking=False):
+            return (current_hotkey, startup_enabled)
+        from reun_native_settings import run_settings_dialog
+        try:
+            return run_settings_dialog(current_hotkey, startup_enabled,
+                                       _capture_loop, _resource_path('REUN-logo.png'))
+        finally:
+            _settings_lock.release()
     bridge = _settings_bridge
     window = _webview_window
     assert bridge is not None and window is not None
@@ -610,13 +603,11 @@ def _run_settings_dialog(current_hotkey: str, startup_enabled: bool) -> 'tuple[s
             bridge._done_evt.wait()
             return bridge.result
         except Exception:
+            USE_NATIVE_SETTINGS = True
             logging.exception('[REUN] окно настроек недоступно')
-            if _tray_icon is not None:
-                try:
-                    _tray_icon.notify('Не удалось открыть окно настроек (WebView2 недоступен).', 'REUN')
-                except Exception:
-                    pass
-            return (current_hotkey, startup_enabled)
+            from reun_native_settings import run_settings_dialog
+            return run_settings_dialog(current_hotkey, startup_enabled,
+                                       _capture_loop, _resource_path('REUN-logo.png'))
         finally:
             if bridge._capture_stop is not None:
                 bridge._capture_stop.set()
@@ -627,6 +618,8 @@ def _run_settings_dialog(current_hotkey: str, startup_enabled: bool) -> 'tuple[s
 def open_settings(icon: Icon, item) -> None:
     def _run():
         global _hk_listener
+        if USE_NATIVE_SETTINGS and _settings_lock.locked():
+            return
         if _hk_listener is not None:
             try:
                 _hk_listener.stop()
@@ -686,6 +679,7 @@ def create_icon() -> Image.Image:
 # ---------------------------------------------------------------------------
 
 _tray_icon: 'Icon | None' = None
+USE_NATIVE_SETTINGS = webview is None
 
 
 def _quit(icon: Icon) -> None:
@@ -699,12 +693,15 @@ def _quit(icon: Icon) -> None:
     if _settings_bridge is not None:
         _settings_bridge.quitting = True
     if _webview_window is not None:
-        _webview_window.destroy()
+        try:
+            _webview_window.destroy()
+        except Exception:
+            pass
     os._exit(0)
 
 
 def main() -> None:
-    global _tray_icon, _webview_window, _settings_bridge
+    global _tray_icon, _webview_window, _settings_bridge, USE_NATIVE_SETTINGS
 
     if sys.platform != 'win32':
         print('[REUN] Windows only.')
@@ -739,32 +736,33 @@ def main() -> None:
         ),
     )
 
-    _settings_bridge = _SettingsBridge()
-    _webview_window = webview.create_window(
-        'REUN — настройки',
-        _web_path('settings.html'),
-        js_api=_settings_bridge,
-        width=340, height=400,
-        resizable=False, on_top=True, hidden=True,
-    )
-    _webview_window.events.loaded += _settings_bridge._on_loaded
-    _webview_window.events.closing += _settings_bridge._on_closing
-    _webview_window.events.loaded += lambda: _install_shutdown_override(_webview_window)
+    if not USE_NATIVE_SETTINGS:
+        try:
+            _settings_bridge = _SettingsBridge()
+            _webview_window = webview.create_window(
+                'REUN — настройки',
+                _web_path('settings.html'),
+                js_api=_settings_bridge,
+                width=340, height=400,
+                resizable=False, on_top=True, hidden=True,
+            )
+            _webview_window.events.loaded += _settings_bridge._on_loaded
+            _webview_window.events.closing += _settings_bridge._on_closing
+            _webview_window.events.loaded += lambda: _install_shutdown_override(_webview_window)
+        except Exception as exc:
+            _log(f'webview.create_window failed: {exc}')
+            USE_NATIVE_SETTINGS = True
 
     _tray_icon.run_detached()
     threading.Thread(target=_check_for_updates, daemon=True).start()
     try:
-        webview.start(private_mode=False, storage_path=os.path.join(_CFG_DIR, 'webview'))
+        if USE_NATIVE_SETTINGS:
+            threading.Event().wait()
+        else:
+            webview.start(private_mode=False, storage_path=os.path.join(_CFG_DIR, 'webview'))
     except Exception as exc:
-        # Без окна настроек утилита всё ещё полезна: хоткей и трей живут в
-        # своих потоках. Поэтому держим главный поток, а не падаем с
-        # traceback — windowed-сборка показала бы его пользователю диалогом.
         _log(f'webview.start failed: {exc}')
-        if _tray_icon is not None:
-            try:
-                _tray_icon.notify('Окно настроек недоступно, хоткей работает.', 'REUN')
-            except Exception:
-                pass
+        USE_NATIVE_SETTINGS = True
         threading.Event().wait()
 
     if _hk_listener is not None:

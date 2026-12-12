@@ -1,4 +1,16 @@
 [Setup]
+#ifdef Win7Arch
+MinVersion=6.1sp1
+#if Win7Arch == "x64"
+ArchitecturesAllowed=x64compatible
+#else
+ArchitecturesAllowed=x86compatible
+#endif
+#endif
+#ifdef Modern
+MinVersion=10.0
+ArchitecturesAllowed=x64compatible
+#endif
 AppName=REUN
 AppVersion={#AppVersion}
 AppPublisher=murpiano
@@ -7,7 +19,15 @@ AppSupportURL=https://github.com/murpiano/reun/issues
 DefaultDirName={autopf}\REUN
 DefaultGroupName=REUN
 OutputDir=dist
+#ifdef Win7Arch
+OutputBaseFilename=REUN-Win7-SP1-{#Win7Arch}-Setup
+#else
+#ifdef Modern
+OutputBaseFilename=REUN-Win10-11-x64-Setup
+#else
 OutputBaseFilename=REUN-Setup
+#endif
+#endif
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\icon.ico
 WizardImageFile=wizard_large.bmp
