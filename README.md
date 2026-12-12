@@ -1,7 +1,5 @@
 <h1><img src="docs/logo.png" width="48" valign="middle"> REUN</h1>
 
----
-
 REUN fixes text typed with the wrong Russian or English keyboard layout. It is a Windows tray app built with Python and WebView2.
 
 [![Release](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
@@ -35,7 +33,11 @@ Select text in any app and press **Ctrl+Alt+Space**. REUN replaces text typed in
 
 Download the installer from the link above. It installs REUN, creates a Start menu shortcut, and can add a desktop shortcut or enable autostart. The build is unsigned, so Windows SmartScreen may require **More info** and **Run anyway**. REUN checks GitHub Releases for updates at startup and offers the newest installer in the tray menu.
 
-### Build from source
+### Uninstall
+
+Remove REUN through Windows Installed apps. User settings and the log remain in `%APPDATA%\REUN\`.
+
+## Build from source
 
 Requires Windows 10 or 11, Python 3.12+, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
 
@@ -47,10 +49,6 @@ build.bat
 ```
 
 `build.bat` creates `dist\REUN\REUN.exe` and `dist\REUN-Setup.exe`. Run `python reun.py` to start from source. Release builds use [`.github/workflows/build.yml`](.github/workflows/build.yml).
-
-### Uninstall
-
-Remove REUN through Windows Installed apps. User settings and the log remain in `%APPDATA%\REUN\`.
 
 ## System access
 
