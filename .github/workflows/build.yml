@@ -148,7 +148,7 @@ jobs:
             "$hash  $($file.Name)"
           }
           $lines | Out-File dist/SHASUMS256.txt -Encoding ascii
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: REUN ${{ github.ref_name }}
           body: |
