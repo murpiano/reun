@@ -119,7 +119,7 @@ jobs:
           $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $(Split-Path $file -Leaf)" |
             Out-File -FilePath 'dist/SHASUMS256-${{ matrix.target }}.txt' -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: REUN-${{ matrix.target }}
           path: |
