@@ -1,17 +1,17 @@
 <h1><img src="docs/logo.png" width="48" valign="middle" alt=""> REUN</h1>
 
 <p>
-  <img src="resources/logo/REUN.png" width="49.6%" alt="Иллюстрация REUN"><img src="docs/screenshot-gap.png" width="4" height="1" alt=""><img src="docs/settings.png" width="49.6%" alt="Окно настроек REUN">
+  <img src="docs/reun-demo.gif" width="100%" alt="REUN исправляет выделенный текст после нажатия Ctrl+Alt+Space">
 </p>
 
 ---
 
-REUN исправляет выделенный текст, набранный в неправильной русской или английской раскладке. Приложение для Windows работает из системного трея; настройки открываются через WebView2 или встроенное окно Tkinter.
+REUN – приложение для Windows, которое исправляет текст, случайно набранный в неправильной русской или английской раскладке клавиатуры. Выделите текст и нажмите Ctrl+Alt+Space, чтобы получить исправленный вариант без повторного набора.
 
 [![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Скачать v2.8.9](https://github.com/murpiano/reun/releases/tag/v2.8.9)
+[Скачать](https://github.com/murpiano/reun/releases/latest)
 
 [Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
@@ -35,7 +35,9 @@ REUN исправляет выделенный текст, набранный в
 
 ## Установка
 
-[Скачать установщики v2.8.9](https://github.com/murpiano/reun/releases/tag/v2.8.9). Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
+[Скачать](https://github.com/murpiano/reun/releases/latest)
+
+Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
 | Windows | Разрядность | Интернет | Установщик |
 |---|---|---|---|
