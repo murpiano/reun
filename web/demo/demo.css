@@ -1,0 +1,75 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --selection: #264f78;
+  --font: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  scrollbar-color: var(--muted) var(--bg);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 48px 24px 24px; }
+main { max-width: 760px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; }
+.brand img { object-fit: contain; }
+.demo-label { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--muted); }
+h1 { margin: 40px 0 16px; font-size: clamp(32px, 5vw, 44px); font-weight: 600; line-height: 1.15; letter-spacing: -0.035em; }
+p { line-height: 1.6; }
+.intro { margin: 0 0 28px; color: var(--muted); }
+kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font: 14px/1.6 var(--mono); }
+.editor { border: 1px solid var(--border); border-radius: 8px; padding: 20px; background: var(--surface); }
+.editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+label { font-weight: 600; }
+button, a, summary { cursor: pointer; }
+button { font: inherit; font-size: 14px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+button:hover { border-color: var(--accent); }
+button:active:not(:disabled) { background: var(--selection); }
+button:disabled { cursor: default; opacity: 0.5; border-color: var(--border); }
+button:focus-visible, a:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.quiet { background: transparent; }
+.primary { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.primary:hover { color: var(--accent); background: var(--bg); }
+.primary:active:not(:disabled) { color: var(--text); }
+textarea { display: block; width: 100%; min-height: 180px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; resize: none; background: var(--bg); color: var(--text); font: 22px/1.6 var(--mono); overflow-y: auto; scrollbar-color: var(--muted) var(--bg); }
+textarea::placeholder { color: var(--muted); font: 16px/1.6 var(--font); }
+textarea::selection { background: var(--selection); color: var(--text); }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+.examples button { min-height: 36px; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.status { min-height: 48px; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.hint, details { font-size: 14px; color: var(--muted); }
+.hint { margin: 16px 0 12px; }
+summary { width: fit-content; padding: 4px 0; }
+summary:hover { color: var(--text); }
+details p { margin: 8px 0; }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--text); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--muted); border: 3px solid var(--bg); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text); }
+@media (max-width: 480px) {
+  body { padding: 24px 16px 16px; }
+  .brand { gap: 8px; }
+  .demo-label { max-width: 100px; text-align: right; }
+  h1 { margin-top: 32px; }
+  .desktop-break { display: none; }
+  .editor { padding: 16px; }
+  textarea { font-size: 18px; }
+  .examples span { flex-basis: 100%; }
+  .primary { flex: 1 1 100%; }
+  .status { min-height: 68px; }
+}
+@media (forced-colors: active) {
+  :root, textarea { scrollbar-color: auto; }
+  button:disabled { opacity: 1; color: GrayText; }
+  textarea::selection { background: Highlight; color: HighlightText; }
+}

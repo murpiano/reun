@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Попробуйте REUN: выделите текст в неправильной раскладке и исправьте его сочетанием Ctrl+Alt+Space.">
+  <title>REUN — попробовать в браузере</title>
+  <link rel="icon" href="../../resources/logo/REUN-logo.png" type="image/png">
+  <link rel="stylesheet" href="demo.css">
+  <script src="converter.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <img src="../../resources/logo/REUN-logo.png" alt="" width="48" height="48">
+      <span>REUN</span>
+      <span class="demo-label">Демо в браузере</span>
+    </header>
+
+    <h1>Не та раскладка?<br>Не перепечатывайте.</h1>
+    <p class="intro">Выделите текст в поле и нажмите <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd>.<br class="desktop-break"> Русская и английская раскладки поменяются местами.</p>
+
+    <section class="editor" aria-labelledby="editor-label">
+      <div class="editor-heading">
+        <label id="editor-label" for="text">Ваш текст</label>
+        <button id="select-all" class="quiet" type="button">Выделить всё</button>
+      </div>
+      <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="editor-hint status" placeholder="Введите или вставьте текст в неправильной раскладке…">Ghbdtn? vbh!</textarea>
+      <div class="examples" aria-label="Примеры текста">
+        <span>Попробуйте:</span>
+        <button type="button" data-example="ru">На русском</button>
+        <button type="button" data-example="en">На английском</button>
+        <button type="button" data-example="mixed">Смешанный текст</button>
+      </div>
+      <div class="editor-actions">
+        <button id="convert" class="primary" type="button" aria-keyshortcuts="Control+Alt+Space">Преобразовать выделенное</button>
+        <button id="undo" class="quiet" type="button" disabled>Отменить</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Начните с «Выделить всё» или выделите отдельное слово.</p>
+    </section>
+
+    <p id="editor-hint" class="hint">Кнопка делает то же самое, что сочетание клавиш. На телефоне используйте кнопку.</p>
+    <details>
+      <summary>Если REUN уже запущен на компьютере</summary>
+      <p>Для браузерного демо завершите REUN через значок в трее или используйте кнопку. Иначе глобальная горячая клавиша приложения может перехватить сочетание.</p>
+    </details>
+    <footer>
+      <span>Текст обрабатывается только на этой странице.</span>
+      <a href="https://github.com/murpiano/reun">REUN на GitHub</a>
+    </footer>
+    <noscript><p>Для демо включите JavaScript в браузере.</p></noscript>
+  </main>
+</body>
+</html>
