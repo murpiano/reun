@@ -23,4 +23,12 @@ def detect_direction(text: str) -> str:
 
 def convert(text: str) -> str:
     mapping = EN_TO_RU if detect_direction(text) == 'en_to_ru' else RU_TO_EN
-    return ''.join(mapping.get(c, c) for c in text)
+
+    def convert_char(char: str) -> str:
+        if char.isascii() and char.isalpha():
+            return EN_TO_RU.get(char, char)
+        if '\u0400' <= char <= '\u04ff':
+            return RU_TO_EN.get(char, char)
+        return mapping.get(char, char)
+
+    return ''.join(convert_char(char) for char in text)

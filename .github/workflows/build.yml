@@ -26,6 +26,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           architecture: ${{ matrix.arch }}
+      - name: Test keyboard-layout conversion
+        run: python -m unittest -v test_reun_core
       - name: Install dependencies
         shell: pwsh
         run: |
