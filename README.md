@@ -39,18 +39,18 @@ REUN – приложение для Windows, которое исправляе�
 
 ### Для пользователей
 
-Ссылка «Скачать» ведёт на последний стабильный выпуск; установщики v2.8.9 в таблице ниже опубликованы как предварительный выпуск.
+Ссылка «Скачать» ведёт на последний стабильный выпуск; установщики v2.8.10 в таблице ниже опубликованы как предварительный выпуск.
 
 Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
 | Windows | Разрядность | Установщик |
 |---|---|---|
-| 7 SP1 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x86-Setup.exe) |
-| 7 SP1 | 64 бит | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x64-Setup.exe) |
-| 10 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x86-Setup.exe) |
-| 10 и 11 | 64 бит | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win10-11-x64-Setup.exe) |
+| 7 SP1 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.10/REUN-Win7-SP1-x86-Setup.exe) |
+| 7 SP1 | 64 бит | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.10/REUN-Win7-SP1-x64-Setup.exe) |
+| 10 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.10/REUN-Win7-SP1-x86-Setup.exe) |
+| 10 и 11 | 64 бит | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.10/REUN-Win10-11-x64-Setup.exe) |
 
-**v2.8.9 – предварительный выпуск.** Установщики собраны, но работу Windows 7 SP1 ещё нужно проверить на реальных офлайн ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться [обновление Microsoft KB2533623](https://support.microsoft.com/ru-ru/servicing/os/windows/2020/01/microsoft-security-advisory-insecure-library-loading-could-allow-remote-code-execution); скачайте подходящий x86 или x64 пакет на компьютере с интернетом и перенесите его с флешки.
+**v2.8.10 – предварительный выпуск.** Установщики собраны, но работу Windows 7 SP1 ещё нужно проверить на реальных офлайн ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться [обновление Microsoft KB2533623](https://support.microsoft.com/ru-ru/servicing/os/windows/2020/01/microsoft-security-advisory-insecure-library-loading-could-allow-remote-code-execution); скачайте подходящий x86 или x64 пакет на компьютере с интернетом и перенесите его с флешки.
 
 Установщик создаёт ярлык в меню «Пуск»; ярлык на рабочем столе и автозапуск можно выбрать при установке. Сборка не подписана: если Windows SmartScreen остановит запуск, выберите **Подробнее** и **Выполнить в любом случае**.
 
