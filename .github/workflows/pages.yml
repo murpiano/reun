@@ -1,0 +1,70 @@
+name: Demo Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/demo/**'
+      - 'resources/logo/REUN-logo.png'
+      - 'reun_core.py'
+      - 'test_reun_demo.py'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'web/demo/**'
+      - 'resources/logo/REUN-logo.png'
+      - 'reun_core.py'
+      - 'test_reun_demo.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Check browser scripts and conversion parity
+        run: |
+          node --version
+          node --check web/demo/converter.js
+          node --check web/demo/demo.js
+          python -m unittest -v test_reun_core test_reun_demo
+      - name: Prepare static site
+        run: |
+          mkdir -p _site/resources/logo
+          cp web/demo/*.html web/demo/*.css web/demo/*.js _site/
+          cp resources/logo/REUN-logo.png _site/resources/logo/
+          sed -i 's|../../resources/logo/|resources/logo/|g' _site/index.html
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build-demo
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy demo
+        id: deployment
+        uses: actions/deploy-pages@v4
