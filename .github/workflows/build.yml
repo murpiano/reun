@@ -21,8 +21,8 @@ jobs:
           - {target: Win7-SP1-x86, python: '3.8.10', arch: x86, entry: reun_win7.py}
           - {target: Win7-SP1-x64, python: '3.8.10', arch: x64, entry: reun_win7.py}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           architecture: ${{ matrix.arch }}
@@ -121,7 +121,7 @@ jobs:
           $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $(Split-Path $file -Leaf)" |
             Out-File -FilePath 'dist/SHASUMS256-${{ matrix.target }}.txt' -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: REUN-${{ matrix.target }}
           path: |
@@ -150,7 +150,7 @@ jobs:
             "$hash  $($file.Name)"
           }
           $lines | Out-File dist/SHASUMS256.txt -Encoding ascii
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: REUN ${{ github.ref_name }}
           body: |
