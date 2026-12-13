@@ -154,7 +154,16 @@ jobs:
         with:
           name: REUN ${{ github.ref_name }}
           body: |
-            Convert every standard US QWERTY and Russian keyboard key, including Shift symbols, brackets, and the number row. Mixed-language text keeps independent letter conversion. The default hotkey is Ctrl+Alt+Space; existing custom hotkeys are preserved.
+            ## Release summary
+
+            ### New
+            - Add an interactive browser demonstration: https://murpiano.github.io/reun/
+
+            ### Fixed
+            - Update application dependencies and clarify installation instructions for each Windows version.
+            - Localize the demonstration link in the Russian README.
+
+            ### Installation
 
             Choose the installer for your Windows version and architecture. These installers include the application dependencies and do not download them during installation. Copy the file to the target PC using a USB drive. Windows 7 SP1 x86/x64 installation and runtime still require testing on physical offline PCs. Older Windows 7 SP1 installations may also need Microsoft's KB2533623 update, which can be copied to the PC by USB. This release remains a prerelease until verification is complete.
 

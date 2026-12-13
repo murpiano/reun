@@ -31,7 +31,7 @@ _LOG      = os.path.join(_CFG_DIR, 'reun.log')
 DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.9'
+APP_VERSION = '2.8.10'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
