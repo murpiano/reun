@@ -1,9 +1,26 @@
 import unittest
 
-from reun_core import convert
+from reun_core import convert, detect_direction
 
 
 class ConvertTests(unittest.TestCase):
+    def test_empty_whitespace_and_unmapped_unicode_are_preserved(self):
+        for text in ['', ' \t\n\r', '🙂中文—é']:
+            with self.subTest(text=text):
+                self.assertEqual(convert(text), text)
+
+    def test_symbols_without_letters_use_english_fallback(self):
+        self.assertEqual(convert('@#$'), '"№;')
+        self.assertEqual(detect_direction(''), 'en_to_ru')
+        self.assertEqual(detect_direction('abc абв'), 'en_to_ru')
+        self.assertEqual(detect_direction('ab абв'), 'ru_to_en')
+
+    def test_nearest_letter_controls_punctuation_and_ties_choose_left(self):
+        for source, expected in [('a,я', 'фбz'), ('я,a', 'z?ф'),
+                                 ('a  ,я', 'ф  ?z'), (',a', 'бф'), ('я,', 'z?')]:
+            with self.subTest(source=source):
+                self.assertEqual(convert(source), expected)
+
     def test_mixed_layout_selection_flips_both_scripts(self):
         original = 'REUN исправляет текст'
         converted = 'КУГТ bcghfdkztn ntrcn'
