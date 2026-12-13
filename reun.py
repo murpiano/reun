@@ -28,10 +28,10 @@ from reun_core import convert, detect_direction
 _CFG_DIR  = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'REUN')
 _CFG_FILE = os.path.join(_CFG_DIR, 'config.json')
 _LOG      = os.path.join(_CFG_DIR, 'reun.log')
-DEFAULT_HOTKEY  = 'ctrl+shift+space'
+DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.7'
+APP_VERSION = '2.8.8'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
