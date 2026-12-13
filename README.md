@@ -8,10 +8,10 @@
 
 REUN – приложение для Windows, которое исправляет текст, случайно набранный в неправильной русской или английской раскладке клавиатуры. Выделите текст и нажмите Ctrl+Alt+Space, чтобы получить исправленный вариант без повторного набора.
 
-[![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
+[![Релиз](https://img.shields.io/github/v/release/murpiano/reun?include_prereleases&color=informational)](https://github.com/murpiano/reun/releases/tag/v2.8.10)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Скачать](https://github.com/murpiano/reun/releases/latest)&emsp;[Демонстрация](https://murpiano.github.io/reun/)
+[Скачать](https://github.com/murpiano/reun/releases/tag/v2.8.10)&emsp;[Демонстрация](https://murpiano.github.io/reun/)
 
 [Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
@@ -35,11 +35,11 @@ REUN – приложение для Windows, которое исправляе�
 
 ## Установка
 
-[Скачать](https://github.com/murpiano/reun/releases/latest)
+[Скачать](https://github.com/murpiano/reun/releases/tag/v2.8.10)
 
 ### Для пользователей
 
-Ссылка «Скачать» ведёт на последний стабильный выпуск; установщики v2.8.10 в таблице ниже опубликованы как предварительный выпуск.
+Ссылка «Скачать» ведёт на v2.8.10 — текущий предварительный выпуск с установщиками для разных версий Windows.
 
 Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
