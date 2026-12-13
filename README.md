@@ -37,14 +37,18 @@ REUN – приложение для Windows, которое исправляе�
 
 [Скачать](https://github.com/murpiano/reun/releases/latest)
 
+### Для пользователей
+
+Ссылка «Скачать» ведёт на последний стабильный выпуск; установщики v2.8.9 в таблице ниже опубликованы как предварительный выпуск.
+
 Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
-| Windows | Разрядность | Интернет | Установщик |
-|---|---|---|---|
-| 7 SP1 | 32 бит | Не нужен / есть | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x86-Setup.exe) |
-| 7 SP1 | 64 бит | Не нужен / есть | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x64-Setup.exe) |
-| 10 | 32 бит | Не нужен / есть | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x86-Setup.exe) |
-| 10 и 11 | 64 бит | Не нужен / есть | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win10-11-x64-Setup.exe) |
+| Windows | Разрядность | Установщик |
+|---|---|---|
+| 7 SP1 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x86-Setup.exe) |
+| 7 SP1 | 64 бит | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x64-Setup.exe) |
+| 10 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win7-SP1-x86-Setup.exe) |
+| 10 и 11 | 64 бит | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.9/REUN-Win10-11-x64-Setup.exe) |
 
 **v2.8.9 – предварительный выпуск.** Установщики собраны, но работу Windows 7 SP1 ещё нужно проверить на реальных офлайн ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться [обновление Microsoft KB2533623](https://support.microsoft.com/ru-ru/servicing/os/windows/2020/01/microsoft-security-advisory-insecure-library-loading-could-allow-remote-code-execution); скачайте подходящий x86 или x64 пакет на компьютере с интернетом и перенесите его с флешки.
 
@@ -54,15 +58,11 @@ REUN – приложение для Windows, которое исправляе�
 
 При обновлении ранее выбранное сочетание клавиш сохраняется. Чтобы использовать новый вариант по умолчанию, выберите **Ctrl+Alt+Space** в настройках через значок в трее.
 
-### Терминал Windows, Ubuntu и WSL
-
-Для терминала есть отдельная [пошаговая инструкция](docs/terminal.md): установка командной утилиты и клавиши для исправления ещё не выполненной команды в PowerShell, Bash или Zsh. В Ubuntu и WSL графический установщик Windows не нужен.
-
-### Удаление
+Для терминала Windows, Ubuntu и WSL есть отдельная [пошаговая инструкция](docs/terminal.md): установка командной утилиты и клавиши для исправления ещё не выполненной команды в PowerShell, Bash или Zsh. В Ubuntu и WSL графический установщик Windows не нужен.
 
 Удалите REUN через «Установленные приложения» Windows. Настройки и журнал в `%APPDATA%\REUN\` останутся на компьютере.
 
-## Сборка из исходников
+### Для разработчиков
 
 Для сборки в Windows нужны Python 3.12 и [Inno Setup 6](https://jrsoftware.org/isinfo.php). `build.bat` устанавливает зависимости и собирает приложение с установщиком.
 
