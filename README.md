@@ -11,7 +11,7 @@ REUN – приложение для Windows, которое исправляе�
 [![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/latest)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Скачать](https://github.com/murpiano/reun/releases/latest)&emsp;[Demo](https://murpiano.github.io/reun/)
+[Скачать](https://github.com/murpiano/reun/releases/latest)&emsp;[Демонстрация](https://murpiano.github.io/reun/)
 
 [Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
