@@ -28,6 +28,9 @@ concurrency:
 jobs:
   build-demo:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
