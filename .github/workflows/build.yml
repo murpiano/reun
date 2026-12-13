@@ -154,7 +154,7 @@ jobs:
         with:
           name: REUN ${{ github.ref_name }}
           body: |
-            Fixed mixed-layout text conversion: Latin and Cyrillic words now switch together on each hotkey press.
+            The default hotkey is now Ctrl+Alt+Space. Existing custom hotkeys are preserved. Commas and periods at word boundaries now stay punctuation when converting mixed-layout text.
 
             Choose the installer for your Windows version and architecture. These installers include the application dependencies and do not download them during installation. Copy the file to the target PC using a USB drive. Windows 7 SP1 x86/x64 installation and runtime still require testing on physical offline PCs. Older Windows 7 SP1 installations may also need Microsoft's KB2533623 update, which can be copied to the PC by USB. This release remains a prerelease until verification is complete.
 
@@ -163,7 +163,7 @@ jobs:
             - Windows 10/11, 64-bit: REUN-Win10-11-x64-Setup.exe
             - Windows 10, 32-bit: use the Windows 7 SP1 x86 installer.
 
-            Select text and press Ctrl+Shift+Space. Settings are available from the system tray.
+            Settings are available from the system tray.
           files: |
             dist/REUN-*-Setup.exe
             dist/SHASUMS256.txt
