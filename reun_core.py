@@ -1,43 +1,66 @@
-"""Keyboard-layout conversion shared by the desktop and terminal interfaces."""
+"""Convert text between the standard US QWERTY and Russian keyboard layouts."""
 
-_EN_LOWER = r"qwertyuiop[]asdfghjkl;'zxcvbnm,./"
-_RU_LOWER = "йцукенгшщзхъфывапролджэячсмитьбю."
-_EN_UPPER = 'QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?'
-_RU_UPPER = "ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,"
-_SPECIAL = {'`': 'ё', '~': 'Ё', '@': '\u201c', '#': '№', '$': ';', '^': ':', '&': '?'}
+from typing import Optional
 
-EN_TO_RU = {}
-for _e, _r in zip(_EN_LOWER, _RU_LOWER):
-    EN_TO_RU[_e] = _r
-for _e, _r in zip(_EN_UPPER, _RU_UPPER):
-    EN_TO_RU[_e] = _r
-EN_TO_RU.update(_SPECIAL)
-RU_TO_EN = {v: k for k, v in EN_TO_RU.items() if ord(v) > 127}
+# Characters in each pair occupy the same physical key, with the same Shift state.
+_EN_UNSHIFTED = r"`1234567890-=qwertyuiop[]\asdfghjkl;'zxcvbnm,./"
+_RU_UNSHIFTED = r"ё1234567890-=йцукенгшщзхъ\фывапролджэячсмитьбю."
+_EN_SHIFTED = '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?'
+_RU_SHIFTED = 'Ё!"№;%:?*()_+ЙЦУКЕНГШЩЗХЪ/ФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,'
+
+_EN_KEYS = _EN_UNSHIFTED + _EN_SHIFTED
+_RU_KEYS = _RU_UNSHIFTED + _RU_SHIFTED
+assert len(_EN_KEYS) == len(_RU_KEYS)
+assert len(set(_EN_KEYS)) == len(_EN_KEYS)
+assert len(set(_RU_KEYS)) == len(_RU_KEYS)
+
+EN_TO_RU = dict(zip(_EN_KEYS, _RU_KEYS))
+RU_TO_EN = dict(zip(_RU_KEYS, _EN_KEYS))
+
+
+def _script(char: str) -> Optional[str]:
+    if char.isascii() and char.isalpha():
+        return 'en_to_ru'
+    if '\u0400' <= char <= '\u04ff':
+        return 'ru_to_en'
+    return None
 
 
 def detect_direction(text: str) -> str:
-    latin = sum(1 for c in text if c.isascii() and c.isalpha())
-    cyrillic = sum(1 for c in text if '\u0400' <= c <= '\u04ff')
+    """Choose a fallback for text without a nearby alphabetic character."""
+    latin = sum(_script(char) == 'en_to_ru' for char in text)
+    cyrillic = sum(_script(char) == 'ru_to_en' for char in text)
     return 'ru_to_en' if cyrillic > latin else 'en_to_ru'
 
 
 def convert(text: str) -> str:
-    mapping = EN_TO_RU if detect_direction(text) == 'en_to_ru' else RU_TO_EN
+    """Flip letters individually and symbols using the nearest letter's layout."""
+    fallback = detect_direction(text)
+    previous = []
+    last = None
+    for index, char in enumerate(text):
+        if _script(char):
+            last = index
+        previous.append(last)
 
-    def latin_letter(char: str) -> bool:
-        return char.isascii() and char.isalpha()
+    following = [None] * len(text)
+    last = None
+    for index in range(len(text) - 1, -1, -1):
+        if _script(text[index]):
+            last = index
+        following[index] = last
 
-    def convert_char(index: int, char: str) -> str:
-        if latin_letter(char):
-            return EN_TO_RU.get(char, char)
-        if '\u0400' <= char <= '\u04ff':
-            return RU_TO_EN.get(char, char)
-        if char in ',.':
-            # Inside a Latin word these keys stand for б/ю. At a word
-            # boundary they are ordinary punctuation and must stay put.
-            before = index > 0 and latin_letter(text[index - 1])
-            after = index + 1 < len(text) and latin_letter(text[index + 1])
-            return EN_TO_RU[char] if before and after else char
-        return mapping.get(char, char)
-
-    return ''.join(convert_char(index, char) for index, char in enumerate(text))
+    result = []
+    for index, char in enumerate(text):
+        direction = _script(char)
+        if direction is None:
+            before, after = previous[index], following[index]
+            if before is not None and (after is None or index - before <= after - index):
+                direction = _script(text[before])
+            elif after is not None:
+                direction = _script(text[after])
+            else:
+                direction = fallback
+        mapping = EN_TO_RU if direction == 'en_to_ru' else RU_TO_EN
+        result.append(mapping.get(char, char))
+    return ''.join(result)

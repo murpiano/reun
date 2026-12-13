@@ -19,7 +19,7 @@ except Exception:
 from pynput import keyboard as _kb
 from pystray import Icon, Menu, MenuItem
 from PIL import Image, ImageDraw, ImageFont
-from reun_core import convert, detect_direction
+from reun_core import convert
 
 # ---------------------------------------------------------------------------
 # Конфигурация
@@ -31,7 +31,7 @@ _LOG      = os.path.join(_CFG_DIR, 'reun.log')
 DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.8'
+APP_VERSION = '2.8.9'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
