@@ -49,6 +49,7 @@ class ConvertTests(unittest.TestCase):
         russian = 'хъ ХЪ ё1234567890-= Ё!"№;%:?*()_+'
         self.assertEqual(convert(english), russian)
         self.assertEqual(convert(russian), english)
+        self.assertEqual(convert('№'), '#')
 
 
 if __name__ == '__main__':

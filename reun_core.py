@@ -21,7 +21,7 @@ RU_TO_EN = dict(zip(_RU_KEYS, _EN_KEYS))
 def _script(char: str) -> Optional[str]:
     if char.isascii() and char.isalpha():
         return 'en_to_ru'
-    if '\u0400' <= char <= '\u04ff':
+    if '\u0400' <= char <= '\u04ff' or char == '№':
         return 'ru_to_en'
     return None
 
