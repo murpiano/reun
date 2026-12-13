@@ -8,6 +8,7 @@
 
 REUN – приложение для Windows, которое исправляет текст, случайно набранный в неправильной русской или английской раскладке клавиатуры. Выделите текст и нажмите Ctrl+Alt+Space, чтобы получить исправленный вариант без повторного набора.
 
+[![CI](https://github.com/murpiano/reun/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/murpiano/reun/actions/workflows/ci.yml)
 [![Релиз](https://img.shields.io/github/v/release/murpiano/reun?include_prereleases&color=informational)](https://github.com/murpiano/reun/releases/tag/v2.8.10)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
@@ -100,6 +101,14 @@ build.bat
 При первом запуске REUN переносит настройки прежней версии, если они есть.
 
 ## Проверки
+
+```bash
+python -m unittest discover -v
+```
+
+Для сравнения браузерного и настольного преобразования нужен Node.js. Без него эта проверка пропускается; CI устанавливает Node.js явно. Тесты Windows требуют зависимостей приложения и пропускаются на Linux.
+
+[CI](https://github.com/murpiano/reun/actions/workflows/ci.yml) проверяет преобразование текста, CLI, совпадение браузерного алгоритма на 1009 примерах, настройки и их перенос, выбор установщика, горячие клавиши и восстановление буфера. Матрица: Linux с Python 3.12 и Windows с Python 3.12 x64 / 3.8.10 x86/x64. В тестах Windows буфер, клавиатура и сеть заменены заглушками; это не проверка работы установленного приложения на Windows 7.
 
 GitHub Actions собирает три установщика и сверяет их контрольные суммы. Работу установленного приложения и глобальной горячей клавиши проверяют вручную в Windows; проверка на Windows 7 SP1 x86/x64 ещё не проведена.
 

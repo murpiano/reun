@@ -35,7 +35,7 @@ class BrowserConversionTests(unittest.TestCase):
         """
         result = subprocess.run(
             ['node', '-e', javascript],
-            input=json.dumps(cases), text=True, capture_output=True,
+            input=json.dumps(cases), text=True, encoding='utf-8', capture_output=True,
             check=True, timeout=30, cwd=Path(__file__).resolve().parent,
         )
         actual = json.loads(result.stdout)
