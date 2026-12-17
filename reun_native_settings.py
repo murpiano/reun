@@ -18,7 +18,7 @@ def run_settings_dialog(current_hotkey, startup_enabled, capture_loop, icon_path
     capture_stop = [None]
     root = tk.Tk()
     root.withdraw()
-    root.title('REUN — настройки')
+    root.title('REUN – настройки')
     root.resizable(False, False)
     root.attributes('-topmost', True)
     root.configure(bg=colors['bg'])
