@@ -156,12 +156,8 @@ jobs:
           body: |
             ## Release summary
 
-            ### New
-            - Add an interactive browser demonstration: https://murpiano.github.io/reun/
-
             ### Fixed
-            - Update application dependencies and clarify installation instructions for each Windows version.
-            - Localize the demonstration link in the Russian README.
+            - Refresh the interactive authorship signature in the settings window with the current desktop animation and inset glow.
 
             ### Installation
 
