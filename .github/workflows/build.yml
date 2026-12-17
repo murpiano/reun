@@ -157,7 +157,7 @@ jobs:
             ## Release summary
 
             ### Fixed
-            - Open the settings authorship link in the system browser and use en dashes in settings and demo titles.
+            - Keep external pages out of settings with a native WebView2 navigation guard.
 
             ### Installation
 
