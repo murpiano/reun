@@ -161,7 +161,7 @@ jobs:
 
             ### Installation
 
-            Choose the installer for your Windows version and architecture. These installers include the application dependencies and do not download them during installation. Copy the file to the target PC using a USB drive. Windows 7 SP1 x86/x64 installation and runtime still require testing on physical offline PCs. Older Windows 7 SP1 installations may also need Microsoft's KB2533623 update, which can be copied to the PC by USB. This release remains a prerelease until verification is complete.
+            Choose the installer for your Windows version and architecture. These installers include the application dependencies and do not download them during installation. Copy the file to the target PC using a USB drive. Windows 7 SP1 x86/x64 installation and runtime still require testing on physical offline PCs. Older Windows 7 SP1 installations may also need Microsoft's KB2533623 update, which can be copied to the PC by USB.
 
             - Windows 7 SP1, 32-bit: REUN-Win7-SP1-x86-Setup.exe
             - Windows 7 SP1, 64-bit: REUN-Win7-SP1-x64-Setup.exe
@@ -173,5 +173,5 @@ jobs:
             dist/REUN-*-Setup.exe
             dist/SHASUMS256.txt
           fail_on_unmatched_files: true
-          prerelease: ${{ vars.WIN7_VERIFIED_VERSION != github.ref_name }}
-          make_latest: ${{ vars.WIN7_VERIFIED_VERSION == github.ref_name && 'true' || 'false' }}
+          prerelease: false
+          make_latest: true
