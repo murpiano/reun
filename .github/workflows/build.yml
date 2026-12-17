@@ -157,7 +157,7 @@ jobs:
             ## Release summary
 
             ### Fixed
-            - Keep the browser demo deployed from the current main commit and remove older Pages deployment records.
+            - Update the interactive desktop authorship signature in the settings window.
 
             ### Installation
 
