@@ -157,7 +157,7 @@ jobs:
             ## Release summary
 
             ### Fixed
-            - Refresh the interactive authorship signature in the settings window with the current desktop animation and inset glow.
+            - Keep the browser demo deployed from the current main commit and remove older Pages deployment records.
 
             ### Installation
 
