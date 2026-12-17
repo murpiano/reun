@@ -549,6 +549,13 @@
           let reaction = null;
 
           function openProfile() {
+            if (reaction) {
+              reaction = null;
+              sig.classList.remove('mp-signature--reacting', 'mp-signature--reacting-near',
+                'mp-signature--imprinted');
+              stop();
+              if (hovering || sig.matches(':focus-visible')) begin();
+            }
             if (window.pywebview && window.pywebview.api) {
               window.pywebview.api.open_profile();
             } else {
