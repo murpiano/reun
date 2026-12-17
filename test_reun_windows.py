@@ -3,6 +3,7 @@
 import ctypes
 import json
 import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -62,6 +63,65 @@ class WindowsTests(unittest.TestCase):
         reun.save_config({'hotkey': 'ctrl+f9'})
         reun._migrate_config()
         self.assertEqual(reun.load_config(), {'hotkey': 'ctrl+f9'})
+
+    def test_native_webview_keeps_settings_on_direct_navigation(self):
+        if reun.webview is None:
+            self.skipTest('Requires WebView2 settings dependencies')
+        script = r"""
+import time
+import tempfile
+from pathlib import Path
+import reun
+
+opened = []
+result = {}
+reun.webbrowser.open = lambda url, **kwargs: opened.append(url) or True
+html_dir = tempfile.TemporaryDirectory()
+html_path = Path(html_dir.name) / 'settings.html'
+html_path.write_text(Path(reun._web_path('settings.html')).read_text(encoding='utf-8'), encoding='utf-8')
+window = reun.webview.create_window('REUN navigation check', str(html_path), hidden=True)
+
+def check():
+    if result.get('started'):
+        return
+    result['started'] = True
+    try:
+        reun._install_settings_navigation_guard(window)
+        before = window.evaluate_js('location.href')
+        window.evaluate_js("window.location.assign('https://github.com/murpiano')")
+        time.sleep(1)
+        assert window.evaluate_js('location.href') == before
+        assert opened == ['https://github.com/murpiano'], opened
+        assert window.evaluate_js("!!document.querySelector('.mp-signature')")
+        result['ok'] = True
+    finally:
+        window.destroy()
+
+window.events.loaded += check
+reun.webview.start()
+assert result.get('ok'), result
+"""
+        subprocess.run([sys.executable, '-c', script],
+                       cwd=Path(__file__).parent, check=True, timeout=45)
+
+    def test_settings_cancels_direct_external_navigation(self):
+        from types import SimpleNamespace
+        open_browser = self.replace(reun.webbrowser, 'open', return_value=True)
+        args = SimpleNamespace(Uri='https://github.com/murpiano', Cancel=False)
+        reun._guard_settings_navigation(args, 'http://127.0.0.1:1234/settings.html')
+        self.assertTrue(args.Cancel)
+        open_browser.assert_called_once_with('https://github.com/murpiano', new=2)
+
+    def test_settings_allows_its_document_and_blocks_other_protocols(self):
+        from types import SimpleNamespace
+        open_browser = self.replace(reun.webbrowser, 'open')
+        url = 'http://127.0.0.1:1234/settings.html'
+        for target, cancelled in [(url, False), (url + '#footer', False),
+                                   ('file:///C:/other.html', True), ('javascript:void(0)', True)]:
+            args = SimpleNamespace(Uri=target, Cancel=False)
+            reun._guard_settings_navigation(args, url)
+            self.assertEqual(args.Cancel, cancelled)
+        open_browser.assert_not_called()
 
     def test_settings_profile_opens_system_browser(self):
         open_browser = self.replace(reun.webbrowser, 'open', return_value=True)

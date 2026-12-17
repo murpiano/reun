@@ -32,7 +32,7 @@ _LOG      = os.path.join(_CFG_DIR, 'reun.log')
 DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.14'
+APP_VERSION = '2.8.15'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
@@ -527,6 +527,32 @@ _settings_bridge: '_SettingsBridge | None' = None
 _settings_lock = threading.Lock()
 
 
+def _guard_settings_navigation(args, settings_url: str) -> None:
+    """Keep the settings document even if page JavaScript navigates directly."""
+    target = str(args.Uri)
+    if target.split('#', 1)[0] == settings_url.split('#', 1)[0]:
+        return
+    args.Cancel = True
+    if target.startswith(('https://', 'http://')):
+        webbrowser.open(target, new=2)
+
+
+def _install_settings_navigation_guard(window: 'webview.Window') -> None:
+    if getattr(window, '_settings_navigation_guard', None) is not None:
+        return
+    from System import Action
+    settings_url = window.get_current_url()
+
+    def on_navigation(sender, args):
+        _guard_settings_navigation(args, settings_url)
+
+    def install():
+        window.native.webview.NavigationStarting += on_navigation
+        window._settings_navigation_guard = on_navigation
+
+    window.native.Invoke(Action(install))
+
+
 def _install_shutdown_override(window: 'webview.Window') -> None:
     """Позволяет Windows закрыть скрытое окно при shutdown/logoff, даже
     если наш closing-обработчик (persistent-окно) обычно отменяет закрытие."""
@@ -751,6 +777,7 @@ def main() -> None:
                 width=340, height=400,
                 resizable=False, on_top=True, hidden=True,
             )
+            _webview_window.events.loaded += lambda: _install_settings_navigation_guard(_webview_window)
             _webview_window.events.loaded += _settings_bridge._on_loaded
             _webview_window.events.closing += _settings_bridge._on_closing
             _webview_window.events.loaded += lambda: _install_shutdown_override(_webview_window)

@@ -9,10 +9,10 @@
 REUN – приложение для Windows, которое исправляет текст, случайно набранный в неправильной русской или английской раскладке клавиатуры. Выделите текст и нажмите Ctrl+Alt+Space, чтобы получить исправленный вариант без повторного набора.
 
 [![CI](https://github.com/murpiano/reun/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/murpiano/reun/actions/workflows/ci.yml)
-[![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/tag/v2.8.14)
+[![Релиз](https://img.shields.io/github/v/release/murpiano/reun?color=informational)](https://github.com/murpiano/reun/releases/tag/v2.8.15)
 [![Лицензия MIT](https://img.shields.io/badge/license-MIT-informational)](LICENSE)
 
-[Скачать](https://github.com/murpiano/reun/releases/tag/v2.8.14)&emsp;[Демонстрация](https://murpiano.github.io/reun/)
+[Скачать](https://github.com/murpiano/reun/releases/tag/v2.8.15)&emsp;[Демонстрация](https://murpiano.github.io/reun/)
 
 [Возможности](#возможности)&emsp;[Установка](#установка)&emsp;[Требования](#требования)&emsp;[Ограничения](#ограничения)
 
@@ -36,20 +36,20 @@ REUN – приложение для Windows, которое исправляе�
 
 ## Установка
 
-[Скачать](https://github.com/murpiano/reun/releases/tag/v2.8.14)
+[Скачать](https://github.com/murpiano/reun/releases/tag/v2.8.15)
 
 ### Для пользователей
 
-Ссылка «Скачать» ведёт на v2.8.14 – текущий выпуск с установщиками для разных версий Windows.
+Ссылка «Скачать» ведёт на v2.8.15 – текущий выпуск с установщиками для разных версий Windows.
 
 Для компьютера с интернетом и без него нужен **один и тот же файл**: скопируйте его на флешку и запустите на нужном ПК. Python и WebView2 на целевом ПК устанавливать не требуется.
 
 | Windows | Разрядность | Установщик |
 |---|---|---|
-| 7 SP1 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.14/REUN-Win7-SP1-x86-Setup.exe) |
-| 7 SP1 | 64 бит | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.14/REUN-Win7-SP1-x64-Setup.exe) |
-| 10 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.14/REUN-Win7-SP1-x86-Setup.exe) |
-| 10 и 11 | 64 бит | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.14/REUN-Win10-11-x64-Setup.exe) |
+| 7 SP1 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.15/REUN-Win7-SP1-x86-Setup.exe) |
+| 7 SP1 | 64 бит | [REUN-Win7-SP1-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.15/REUN-Win7-SP1-x64-Setup.exe) |
+| 10 | 32 бит | [REUN-Win7-SP1-x86-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.15/REUN-Win7-SP1-x86-Setup.exe) |
+| 10 и 11 | 64 бит | [REUN-Win10-11-x64-Setup.exe](https://github.com/murpiano/reun/releases/download/v2.8.15/REUN-Win10-11-x64-Setup.exe) |
 
 **Проверка Windows 7 SP1 ещё не завершена.** Установщики собраны, но работу приложения нужно проверить на реальных офлайн ПК обеих разрядностей. На старой Windows 7 SP1 может дополнительно потребоваться [обновление Microsoft KB2533623](https://support.microsoft.com/ru-ru/servicing/os/windows/2020/01/microsoft-security-advisory-insecure-library-loading-could-allow-remote-code-execution); скачайте подходящий x86 или x64 пакет на компьютере с интернетом и перенесите его с флешки.
 
