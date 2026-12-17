@@ -63,6 +63,11 @@ class WindowsTests(unittest.TestCase):
         reun._migrate_config()
         self.assertEqual(reun.load_config(), {'hotkey': 'ctrl+f9'})
 
+    def test_settings_profile_opens_system_browser(self):
+        open_browser = self.replace(reun.webbrowser, 'open', return_value=True)
+        self.assertTrue(reun._SettingsBridge().open_profile())
+        open_browser.assert_called_once_with('https://github.com/murpiano', new=2)
+
     def test_version_comparison(self):
         for new, old, expected in [('2.10.0', '2.9.9', True), ('2.8.10', '2.8.10', False),
                                    ('2.8.9', '2.8.10', False), ('invalid', '2.8.10', False)]:

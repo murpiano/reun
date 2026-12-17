@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>REUN — настройки</title>
+  <title>REUN – настройки</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -548,6 +548,14 @@
           let releaseFromEye = 0;
           let reaction = null;
 
+          function openProfile() {
+            if (window.pywebview && window.pywebview.api) {
+              window.pywebview.api.open_profile();
+            } else {
+              window.open(sig.href, '_blank', 'noopener,noreferrer');
+            }
+          }
+
           function schedule(fn, ms) {
             timers.push(window.setTimeout(fn, ms));
           }
@@ -1043,7 +1051,7 @@
               frameId = window.requestAnimationFrame(animate);
             }
             schedule(function () {
-              window.location.assign(sig.href);
+              openProfile();
             }, REACTION_FREEZE_MS + REACTION_HOLD_MS);
           }
 
@@ -1073,9 +1081,18 @@
           sig.addEventListener('blur', function () {
             if (!hovering) stop();
           });
+          sig.addEventListener('auxclick', function (ev) {
+            if (ev.button !== 1) return;
+            ev.preventDefault();
+            if (!reaction) openProfile();
+          });
           sig.addEventListener('click', function (ev) {
             if (reaction) { ev.preventDefault(); return; }
-            if (reduceMotion.matches || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            if (reduceMotion.matches || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) {
+              ev.preventDefault();
+              openProfile();
+              return;
+            }
             ev.preventDefault();
             ev.stopPropagation();
             const badge = sig.getBoundingClientRect();
@@ -1086,7 +1103,7 @@
           sig.addEventListener('keydown', function (ev) {
             if (ev.key !== ' ') return;
             ev.preventDefault();
-            if (reduceMotion.matches) { window.location.assign(sig.href); return; }
+            if (reduceMotion.matches) { openProfile(); return; }
             const badge = sig.getBoundingClientRect();
             activate(badge.left + badge.width / 2, badge.top + badge.height / 2, false);
           });

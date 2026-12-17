@@ -10,6 +10,7 @@ import ctypes
 import ctypes.wintypes
 import logging
 import winreg
+import webbrowser
 
 import pyperclip
 try:
@@ -31,7 +32,7 @@ _LOG      = os.path.join(_CFG_DIR, 'reun.log')
 DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.13'
+APP_VERSION = '2.8.14'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
@@ -466,6 +467,10 @@ class _SettingsBridge:
         self._capture_stop: 'threading.Event | None' = None
         self.quitting = False
 
+    def open_profile(self) -> bool:
+        """Open the fixed authorship destination in the system browser."""
+        return webbrowser.open('https://github.com/murpiano', new=2)
+
     def get_startup(self) -> bool:
         return is_startup_enabled()
 
@@ -740,7 +745,7 @@ def main() -> None:
         try:
             _settings_bridge = _SettingsBridge()
             _webview_window = webview.create_window(
-                'REUN — настройки',
+                'REUN – настройки',
                 _web_path('settings.html'),
                 js_api=_settings_bridge,
                 width=340, height=400,

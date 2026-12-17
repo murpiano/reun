@@ -157,7 +157,7 @@ jobs:
             ## Release summary
 
             ### Fixed
-            - Update the interactive desktop authorship signature in the settings window.
+            - Open the settings authorship link in the system browser and use en dashes in settings and demo titles.
 
             ### Installation
 
