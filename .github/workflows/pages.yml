@@ -3,12 +3,6 @@ name: Demo Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'web/demo/**'
-      - 'resources/logo/REUN-logo.png'
-      - 'reun_core.py'
-      - 'test_reun_demo.py'
-      - '.github/workflows/pages.yml'
   pull_request:
     paths:
       - 'web/demo/**'
@@ -23,7 +17,7 @@ permissions:
 
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-demo:
@@ -71,3 +65,38 @@ jobs:
       - name: Deploy demo
         id: deployment
         uses: actions/deploy-pages@v4
+
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      deployments: write
+    steps:
+      - name: Keep only the successful current deployment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo="repos/${{ github.repository }}/deployments"
+          current=$(gh api "$repo" -X GET -f environment=github-pages --paginate \
+            --jq ".[] | select(.sha == \"$GITHUB_SHA\") | .id" | head -n 1)
+          if [ -z "$current" ]; then
+            echo "No deployment found for $GITHUB_SHA" >&2
+            exit 1
+          fi
+          state=$(gh api "$repo/$current/statuses" -X GET --jq '.[0].state')
+          if [ "$state" != success ]; then
+            echo "Current deployment $current is $state" >&2
+            exit 1
+          fi
+          ids=$(gh api "$repo" -X GET -f environment=github-pages --paginate --jq '.[].id')
+          for id in $ids; do
+            if [ "$id" = "$current" ]; then continue; fi
+            gh api "$repo/$id/statuses" -X POST -f state=inactive >/dev/null
+            gh api "$repo/$id" -X DELETE >/dev/null
+          done
+          remaining=$(gh api "$repo" -X GET -f environment=github-pages --paginate --jq '.[].id')
+          if [ "$remaining" != "$current" ]; then
+            echo "Unexpected deployments remain: $remaining" >&2
+            exit 1
+          fi
