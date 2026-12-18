@@ -32,7 +32,7 @@ _LOG      = os.path.join(_CFG_DIR, 'reun.log')
 DEFAULT_HOTKEY  = 'ctrl+alt+space'
 FALLBACK_HOTKEY = 'ctrl+shift+f9'
 
-APP_VERSION = '2.8.15'
+APP_VERSION = '2.8.16'
 
 
 _MUTEX_NAME = 'REUNSingleInstance'
@@ -667,7 +667,7 @@ def open_settings(icon: Icon, item) -> None:
                 cfg['hotkey'] = new_hk
                 save_config(cfg)
                 register_hotkey(new_hk)
-                icon.title = f'REUN  —  {new_hk}'
+                icon.title = 'REUN'
             else:
                 register_hotkey(CURRENT_HOTKEY)
             icon.update_menu()
@@ -753,7 +753,7 @@ def main() -> None:
     _tray_icon = Icon(
         'REUN',
         create_icon(),
-        f'REUN  —  {CURRENT_HOTKEY}',
+        'REUN',
         menu=Menu(
             MenuItem(lambda item: f'Хоткей: {CURRENT_HOTKEY}', None, enabled=False),
             MenuItem('Настройки…', open_settings),
