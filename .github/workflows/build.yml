@@ -157,7 +157,7 @@ jobs:
             ## Release summary
 
             ### Fixed
-            - Keep external pages out of settings with a native WebView2 navigation guard.
+            - Show only the application name in the tray tooltip.
 
             ### Installation
 
